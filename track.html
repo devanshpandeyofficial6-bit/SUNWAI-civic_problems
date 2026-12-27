@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Ledger, Sunwai</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=4.7">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button">☾ Dark</button>
+      <div class="lang-toggle"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिंदी</button></div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="report.html" data-i18n="nav_report">Report</a>
+      <a href="track.html" class="current" data-i18n="nav_track">Public Ledger</a>
+      <a href="news.html" data-i18n="nav_news">Civic News</a>
+      <a href="login.html" data-i18n="nav_login">Staff Sign In</a>
+      <a href="report.html" class="btn btn-primary btn-sm" data-i18n="nav_cta">File a Grievance</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <section style="padding:44px 0 64px;">
+    <div class="container">
+      <div style="margin-bottom:26px;">
+        <div class="kicker"><span data-i18n="track_kicker">Open Public Record</span></div>
+        <h1 style="margin-bottom:4px;" data-i18n="track_title">Civic Issue Ledger</h1>
+        <p style="color:var(--slate-muted); margin:0;" data-i18n="track_lede">Browse every submitted report, filter by ward or status, support nearby issues, or inspect locations on the map.</p>
+      </div>
+
+      <div style="border-top:2px solid var(--rule-ink); border-bottom:1px solid var(--rule); padding:14px 0; margin-bottom:26px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex:1;">
+          <input type="text" id="filter-search" class="filter-input" data-i18n-placeholder="search_ledger_ph" placeholder="Search ticket ID or keyword…" style="max-width:250px;">
+          <select id="filter-ward" class="filter-input" style="max-width:205px;"></select>
+          <select id="filter-category" class="filter-input" style="max-width:205px;"></select>
+          <select id="filter-status" class="filter-input" style="max-width:170px;"></select>
+        </div>
+        <div class="view-switch">
+          <button id="view-list-btn" type="button" class="active" data-i18n="view_list">Ledger</button>
+          <button id="view-map-btn" type="button" data-i18n="view_map">Map</button>
+        </div>
+      </div>
+
+      <div id="list-view">
+        <div id="complaints-grid" class="complaints-grid" aria-live="polite"></div>
+        <div id="pagination-bar" class="pagination-bar" style="display:none;">
+          <span id="pagination-summary"></span>
+          <div class="pagination-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="prev-page-btn" data-i18n="btn_prev">Previous</button>
+            <span class="page-pill" id="page-indicator">1 / 1</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="next-page-btn" data-i18n="btn_next">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="map-view" style="display:none; margin-bottom:32px;">
+        <div id="issue-map"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="ticket-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div>
+        <h3 id="modal-id" style="margin:0; color:var(--on-dark);"></h3>
+        <span id="modal-ward-badge" style="font-size:0.78rem; color:var(--champagne);"></span>
+      </div>
+      <button type="button" onclick="closeTicketModal()" aria-label="Close" style="background:transparent; border:none; color:var(--on-dark); font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-sla-alert" style="padding:10px 14px; font-size:0.85rem; font-weight:600; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="modal-sla-text"></span>
+        <span id="modal-status-badge"></span>
+      </div>
+      <h3 id="modal-title" style="margin-top:0;"></h3>
+      <p id="modal-desc" style="color:var(--slate-muted); font-size:0.92rem;"></p>
+      <div class="before-after-grid">
+        <div class="before-after-box">
+          <img id="modal-photo-before" src="" alt="Before" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/logo.svg';">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--slate-muted);" data-i18n="modal_before">Before</span>
+        </div>
+        <div class="before-after-box" id="after-photo-container">
+          <img id="modal-photo-after" src="" alt="After" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/logo.svg';">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--teal);" data-i18n="modal_after">After</span>
+        </div>
+      </div>
+      <div id="trust-loop-action-box" style="display:none; background:var(--champagne-soft); border-left:3px solid var(--champagne); padding:16px; margin:18px 0;">
+        <strong data-i18n="modal_confirm_h">Citizen Verification</strong>
+        <p style="font-size:0.86rem; color:var(--slate-muted); margin:4px 0 12px;" data-i18n="modal_confirm_p">The ward marked this resolved. Confirm to close, or reopen if work remains incomplete.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button type="button" class="btn btn-teal" onclick="verifyTicketAction('confirm')" data-i18n="btn_confirm_fix">Confirm Repair</button>
+          <button type="button" class="btn btn-danger" onclick="verifyTicketAction('dispute')" data-i18n="btn_reopen_issue">Reopen Issue</button>
+        </div>
+      </div>
+      <h4 style="margin:20px 0 10px; border-bottom:1px solid var(--rule); padding-bottom:6px;" data-i18n="modal_timeline">Record History</h4>
+      <div id="modal-audit-trail" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js?v=7.7"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=4.7"></script>
+<script>
+let currentComplaints = [], pagination = { page: 1, limit: 6, total: 0, totalPages: 1 };
+let leafletMap = null, markersLayer = null, activeTicketId = null, activeController = null;
+
+function populateFilterOptions() {
+  const wSel = document.getElementById("filter-ward"), cSel = document.getElementById("filter-category"), sSel = document.getElementById("filter-status");
+  const pw = wSel.value, pc = cSel.value, ps = sSel.value;
+  wSel.innerHTML = `<option value="">${sunwaiEscapeHtml(sunwaiT("opt_all_wards"))}</option>` + SUNWAI_WARDS.map(w => `<option value="${w.id}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+  cSel.innerHTML = `<option value="">${sunwaiEscapeHtml(sunwaiT("opt_all_issues"))}</option>` + SUNWAI_CATEGORIES.map(c => `<option value="${c.id}">${sunwaiEscapeHtml(sunwaiCategoryLabel(c.id))}</option>`).join("");
+  sSel.innerHTML = `<option value="">${sunwaiEscapeHtml(sunwaiT("opt_all_statuses"))}</option><option value="reported">${sunwaiEscapeHtml(sunwaiT("status_reported"))}</option><option value="in_progress">${sunwaiEscapeHtml(sunwaiT("status_in_progress"))}</option><option value="resolved">${sunwaiEscapeHtml(sunwaiT("status_resolved"))}</option>`;
+  wSel.value = pw; cSel.value = pc; sSel.value = ps;
+}
+
+function getFilters() {
+  return { search: document.getElementById("filter-search").value.trim(), ward: document.getElementById("filter-ward").value, category: document.getElementById("filter-category").value, status: document.getElementById("filter-status").value, page: pagination.page, limit: pagination.limit };
+}
+
+function resetFilters() {
+  ["filter-search", "filter-ward", "filter-category", "filter-status"].forEach(id => document.getElementById(id).value = "");
+  pagination.page = 1; loadPage();
+}
+
+async function loadPage() {
+  if (activeController) activeController.abort();
+  activeController = new AbortController();
+  const grid = document.getElementById("complaints-grid");
+  grid.innerHTML = sunwaiSkeletonCards(6);
+  try {
+    const res = await sunwaiFetchComplaintsPage(getFilters(), activeController.signal);
+    currentComplaints = res.data.complaints || [];
+    pagination = res.data.pagination || pagination;
+    renderList(); renderPagination();
+    if (document.getElementById("map-view").style.display !== "none") renderMap();
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    grid.innerHTML = sunwaiRenderEmptyState(sunwaiT("empty_ledger_t"), sunwaiT("empty_ledger_d"));
+  }
+}
+
+function renderList() {
+  const grid = document.getElementById("complaints-grid");
+  if (!currentComplaints.length) {
+    grid.innerHTML = sunwaiRenderEmptyState(sunwaiT("empty_ledger_t"), sunwaiT("empty_ledger_d"), `<button type="button" class="btn btn-secondary btn-sm" onclick="resetFilters()">${sunwaiEscapeHtml(sunwaiT("btn_clear_filters"))}</button>`);
+    return;
+  }
+  grid.innerHTML = currentComplaints.map(c => {
+    const breach = sunwaiIsSlaBreached(c), thumb = sunwaiSafeUrl(c.photoBefore);
+    return `
+      <article class="complaint-card" data-open-id="${sunwaiEscapeHtml(c.id)}">
+        ${thumb ? `<img class="complaint-card-thumb" src="${sunwaiEscapeHtml(thumb)}" alt="${sunwaiEscapeHtml(c.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/logo.svg';this.style.objectFit='contain';this.style.padding='18px';">` : `<div class="complaint-card-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--slate-muted);font-size:0.78rem;"></div>`}
+        <div class="complaint-card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="ledger-row-id">#${sunwaiEscapeHtml(c.id)}</span>
+            ${sunwaiStatusBadge(c.status, breach, c.verified)}
+          </div>
+          <div class="ledger-row-title">${sunwaiEscapeHtml(c.title)}</div>
+          <div class="ledger-row-meta">${sunwaiEscapeHtml(sunwaiCategoryLabel(c.category))} · ${sunwaiEscapeHtml(c.wardName || sunwaiWardById(c.ward).name)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; border-top:1px solid var(--rule); padding-top:10px; margin-top:auto;">
+            <span>${sunwaiEscapeHtml(sunwaiT("lbl_target"))} <strong>${sunwaiEscapeHtml(sunwaiFormatDate(c.slaDeadline))}</strong></span>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px;" data-upvote-id="${sunwaiEscapeHtml(c.id)}">▲ ${sunwaiEscapeHtml(c.upvotes || 1)}</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-open-id]").forEach(el => el.addEventListener("click", () => openTicketModal(el.getAttribute("data-open-id"))));
+  grid.querySelectorAll("[data-upvote-id]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); handleUpvote(btn.getAttribute("data-upvote-id")); }));
+}
+
+function renderPagination() {
+  const bar = document.getElementById("pagination-bar");
+  bar.style.display = pagination.total > 0 ? "flex" : "none";
+  document.getElementById("pagination-summary").textContent = `${currentComplaints.length} / ${pagination.total}`;
+  document.getElementById("page-indicator").textContent = `${pagination.page} / ${pagination.totalPages}`;
+  document.getElementById("prev-page-btn").disabled = !pagination.hasPrev;
+  document.getElementById("next-page-btn").disabled = !pagination.hasNext;
+}
+
+async function handleUpvote(id) {
+  const idx = currentComplaints.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  const prev = currentComplaints[idx].upvotes;
+  currentComplaints[idx] = { ...currentComplaints[idx], upvotes: prev + 1 };
+  renderList();
+  try { currentComplaints[idx] = await sunwaiUpvoteAsync(id); renderList(); }
+  catch { currentComplaints[idx] = { ...currentComplaints[idx], upvotes: prev }; renderList(); }
+}
+
+async function renderMap() {
+  if (!leafletMap) {
+    leafletMap = L.map("issue-map").setView([26.8500, 80.9500], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(leafletMap);
+    markersLayer = L.layerGroup().addTo(leafletMap);
+  }
+  markersLayer.clearLayers();
+  let mapItems = currentComplaints;
+  try { mapItems = (await sunwaiFetchComplaintsPage({ ...getFilters(), page: 1, limit: 50 })).data.complaints || currentComplaints; } catch {}
+  mapItems.forEach(c => {
+    const breach = sunwaiIsSlaBreached(c);
+    const color = breach ? "#6A1F30" : (c.status === "resolved" && c.verified) ? "#215B57" : c.status === "in_progress" ? "#24303A" : "#B08D50";
+    const m = L.circleMarker([c.lat, c.lng], { radius: breach ? 9 : 7, fillColor: color, color: "#FFF", weight: 2, fillOpacity: 0.92 }).addTo(markersLayer);
+    const div = document.createElement("div");
+    div.innerHTML = `<strong>#${sunwaiEscapeHtml(c.id)}</strong><br>${sunwaiEscapeHtml(c.title)}<br>`;
+    const b = document.createElement("button"); b.textContent = sunwaiT("btn_view_details");
+    b.addEventListener("click", () => openTicketModal(c.id));
+    div.appendChild(b); m.bindPopup(div);
+  });
+}
+
+async function openTicketModal(id) {
+  activeTicketId = id;
+  let c = currentComplaints.find(x => x.id === id) || await sunwaiFetchComplaintById(id);
+  if (!c) return;
+  document.getElementById("modal-id").textContent = `#${c.id}`;
+  document.getElementById("modal-ward-badge").textContent = c.wardName || sunwaiWardById(c.ward).name;
+  document.getElementById("modal-title").textContent = c.title;
+  document.getElementById("modal-desc").textContent = c.description || "";
+  const breach = sunwaiIsSlaBreached(c);
+  document.getElementById("modal-sla-alert").style.background = breach ? "var(--burgundy-soft)" : "var(--surface-alt)";
+  document.getElementById("modal-sla-text").textContent = breach ? sunwaiT("status_overdue") : `${sunwaiT("lbl_target")} ${sunwaiFormatDate(c.slaDeadline)}`;
+  document.getElementById("modal-status-badge").innerHTML = sunwaiStatusBadge(c.status, breach, c.verified);
+  document.getElementById("modal-photo-before").src = sunwaiSafeUrl(c.photoBefore) || "assets/logo.svg";
+  const aUrl = sunwaiSafeUrl(c.photoAfter);
+  document.getElementById("after-photo-container").style.display = aUrl ? "block" : "none";
+  if (aUrl) document.getElementById("modal-photo-after").src = aUrl;
+  document.getElementById("trust-loop-action-box").style.display = (c.status === "resolved" && !c.verified) ? "block" : "none";
+  document.getElementById("modal-audit-trail").innerHTML = (c.auditTrail || []).map(step => `
+    <div style="border-left:2px solid var(--champagne); padding-left:12px; font-size:0.86rem;">
+      <div style="font-weight:700; color:var(--slate-strong);">${sunwaiEscapeHtml(step.actor)}</div>
+      <div style="color:var(--slate-muted);">${sunwaiEscapeHtml(step.note)}</div>
+      <div style="font-size:0.74rem; color:var(--slate-muted); opacity:0.8;">${sunwaiEscapeHtml(sunwaiFormatDate(step.timestamp))}</div>
+    </div>`).join("");
+  document.getElementById("ticket-modal").style.display = "flex";
+}
+
+function closeTicketModal() { document.getElementById("ticket-modal").style.display = "none"; }
+
+async function verifyTicketAction(action) {
+  let reason = "";
+  if (action === "dispute") { reason = prompt("Reason:", "Incomplete repair"); if (!reason) return; }
+  try { await sunwaiVerifyTrustLoopAsync(activeTicketId, action, reason); closeTicketModal(); loadPage(); }
+  catch (err) { sunwaiToast(err.message, "error"); }
+}
+
+document.getElementById("filter-search").addEventListener("input", sunwaiDebounce(() => { pagination.page = 1; loadPage(); }, 280));
+["filter-ward", "filter-category", "filter-status"].forEach(id => document.getElementById(id).addEventListener("change", () => { pagination.page = 1; loadPage(); }));
+document.getElementById("prev-page-btn").addEventListener("click", () => { if (pagination.hasPrev) { pagination.page -= 1; loadPage(); } });
+document.getElementById("next-page-btn").addEventListener("click", () => { if (pagination.hasNext) { pagination.page += 1; loadPage(); } });
+document.getElementById("view-list-btn").addEventListener("click", () => { document.getElementById("list-view").style.display = "block"; document.getElementById("map-view").style.display = "none"; document.getElementById("view-list-btn").classList.add("active"); document.getElementById("view-map-btn").classList.remove("active"); });
+document.getElementById("view-map-btn").addEventListener("click", () => { document.getElementById("list-view").style.display = "none"; document.getElementById("map-view").style.display = "block"; document.getElementById("view-map-btn").classList.add("active"); document.getElementById("view-list-btn").classList.remove("active"); setTimeout(() => { renderMap(); if (leafletMap) leafletMap.invalidateSize(); }, 180); });
+
+document.addEventListener("DOMContentLoaded", () => {
+  populateFilterOptions();
+  const s = new URLSearchParams(window.location.search).get("search");
+  if (s) document.getElementById("filter-search").value = s;
+  loadPage().then(() => { if (s && /^SNW-/i.test(s)) openTicketModal(s.toUpperCase()); });
+});
+document.addEventListener("sunwai:langchange", () => { populateFilterOptions(); renderList(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+/* =========================================================================
+   SUNWAI — Soft Illustrated Civic Design System (v8.0)
+   Synthesized from user's 4 design references:
+     • Quiet Place:   Mist sage-cream canvas, coral pill CTAs, Space Grotesk
+                      calm centered hero, rounded framed illustration showcase
+     • Wordly:        Dusty sky-blue sidebar rails, crisp rounded 22px cards,
+                      pastel-tinted activity tiles, radial learning rings
+     • Smartech:      Warm ivory card shells, pill search input, muted plum &
+                      sage & honey radial percentage stat tiles
+     • Midnight Garden (Dark Mode): Muted matte twilight plum-slate palette
+   ========================================================================= */
+
+:root {
+  /* Core Palette & Grading */
+  --bg:               #E6EFEA;   /* Quiet Place airy mist sage-cream */
+  --surface:          #FAF8F3;   /* Warm ivory paper cards */
+  --surface-alt:      #EDF2EF;   /* Soft mist inner well */
+  --surface-blue:     #DDE8F0;   /* Wordly dusty sky-blue well */
+  --surface-plum:     #EAE4EC;   /* Smartech soft plum-lavender well */
+  --ink-band:         #27383E;   /* Calm muted deep slate */
+
+  --slate:            #2B3E42;   /* Primary ink body */
+  --slate-strong:     #1B2D30;   /* Deep pine-slate headings */
+  --slate-muted:      #5C7073;   /* Quiet slate secondary text */
+
+  --burgundy:         #DC685A;   /* Quiet Place coral-terracotta primary CTA */
+  --burgundy-hover:   #C85547;
+  --burgundy-soft:    #FAEBE8;
+  --burgundy-border:  rgba(220, 104, 90, 0.34);
+
+  --sky:              #89AECB;   /* Wordly dusty sky-blue accent */
+  --sky-deep:         #36556B;
+
+  --plum:             #7E657D;   /* Smartech muted plum-mauve */
+  --plum-deep:        #5E495D;
+
+  --champagne:        #DDA853;   /* Warm honey-amber accent */
+  --champagne-deep:   #9E6F24;
+  --champagne-soft:   #F8F1E1;
+  --champagne-border: rgba(221, 168, 83, 0.42);
+
+  --teal:             #4E8E84;   /* Sage verdigris verified/resolved */
+  --teal-soft:        #E1F0ED;
+  --teal-border:      rgba(78, 142, 132, 0.34);
+
+  --rule:             #CBD6D1;
+  --rule-strong:      #B2C2BB;
+  --rule-ink:         #27383E;
+
+  --on-accent:        #FCFBF8;
+  --on-dark:          #F4F2EC;
+  --on-dark-muted:    #B4C2C4;
+
+  --radius:           14px;
+  --radius-md:        22px;
+  --radius-lg:        28px;
+  --radius-pill:      999px;
+  --max:              1240px;
+
+  --shadow-soft:      0 6px 22px rgba(27, 45, 48, 0.065), 0 1px 3px rgba(27, 45, 48, 0.04);
+  --shadow-hover:     0 12px 30px rgba(27, 45, 48, 0.095), 0 2px 6px rgba(27, 45, 48, 0.05);
+
+  /* Typography — Space Grotesk + DM Sans + IBM Plex Mono + Devanagari */
+  --serif:            'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+  --sans:             'DM Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono:             'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Dark Mode — Midnight Garden Muted Matte Twilight Plum-Slate */
+[data-theme="dark"] {
+  --bg:               #1C2029;
+  --surface:          #262B36;
+  --surface-alt:      #2F3644;
+  --surface-blue:     #2B3746;
+  --surface-plum:     #332C3C;
+  --ink-band:         #151821;
+
+  --slate:            #E3DFD6;
+  --slate-strong:     #F5F1E8;
+  --slate-muted:      #A3AEBA;
+
+  --burgundy:         #E58074;
+  --burgundy-hover:   #EE9388;
+  --burgundy-soft:    #3C2729;
+  --burgundy-border:  rgba(229, 128, 116, 0.38);
+
+  --sky:              #9DBCD4;
+  --sky-deep:         #C2D7E8;
+
+  --plum:             #A488A6;
+  --plum-deep:        #C5AECC;
+
+  --champagne:        #E2B466;
+  --champagne-deep:   #EFC886;
+  --champagne-soft:   #342E22;
+  --champagne-border: rgba(226, 180, 102, 0.36);
+
+  --teal:             #7BB7AD;
+  --teal-soft:        #1F3434;
+  --teal-border:      rgba(123, 183, 173, 0.36);
+
+  --rule:             #3A4252;
+  --rule-strong:      #4D576A;
+  --rule-ink:         #E3DFD6;
+
+  --on-accent:        #1C2029;
+  --on-dark:          #F4F1E8;
+  --on-dark-muted:    #A6B1BF;
+
+  --shadow-soft:      0 10px 28px rgba(0, 0, 0, 0.28);
+  --shadow-hover:     0 16px 36px rgba(0, 0, 0, 0.36);
+}
+
+/* Soft subtle paper-grain background wash across the whole site */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(137, 174, 203, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(220, 104, 90, 0.08) 0%, transparent 38%),
+    radial-gradient(circle at 75% 85%, rgba(126, 101, 125, 0.10) 0%, transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.30  0 0 0 0 0.28  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+  color: var(--slate);
+  font-family: var(--sans);
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 16% 14%, rgba(164, 136, 166, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 84% 22%, rgba(123, 183, 173, 0.08) 0%, transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(157, 188, 212, 0.07) 0%, transparent 44%);
+}
+
+/* Display Typography */
+h1, h2, h3, h4,
+.brand-text .word {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+h1 { font-size: clamp(2.15rem, 3.8vw, 3.2rem); line-height: 1.12; }
+h2 { font-size: clamp(1.55rem, 2.5vw, 2.15rem); }
+
+.kicker,
+.badge,
+.flow-step-num,
+.hero-stat span,
+.ledger-id,
+.kpi-label,
+.brand-text .sub {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+}
+
+/* Quiet calm top utility strip */
+.utility-bar {
+  background: var(--ink-band);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.utility-portal-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-dark-muted);
+}
+.lang-toggle, .theme-toggle-btn {
+  border-radius: var(--radius-pill);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.lang-toggle button.active {
+  background: var(--burgundy);
+  color: #FCFBF8;
+}
+
+/* Soft floating ivory navigation bar */
+.site-header {
+  background: rgba(250, 248, 243, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 4px 18px rgba(27, 45, 48, 0.045);
+}
+[data-theme="dark"] .site-header {
+  background: rgba(38, 43, 54, 0.88);
+}
+.header-search-form {
+  background: var(--surface-alt);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  padding: 2px 6px 2px 14px;
+  max-width: 250px;
+  min-width: 195px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(27, 45, 48, 0.04);
+}
+.header-search-form input {
+  font-size: 0.8rem;
+}
+.main-nav {
+  gap: 8px;
+}
+.main-nav > a:not(.btn) {
+  padding: 7px 10px;
+  font-size: 0.84rem;
+}
+.header-search-form:focus-within {
+  border-color: var(--burgundy);
+  background: var(--surface);
+}
+.header-search-form button {
+  background: var(--sky-deep);
+  color: #FAF8F3;
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 0.7rem;
+}
+[data-theme="dark"] .header-search-form button {
+  background: var(--sky);
+  color: #1C2029;
+}
+
+.main-nav > a:not(.btn) {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.main-nav > a:not(.btn)::after { display: none; }
+.main-nav > a:not(.btn):hover,
+.main-nav > a:not(.btn).current {
+  background: var(--surface-blue);
+  color: var(--sky-deep);
+}
+[data-theme="dark"] .main-nav > a:not(.btn):hover,
+[data-theme="dark"] .main-nav > a:not(.btn).current {
+  color: var(--sky-deep);
+}
+
+/* Pill-shaped tactile buttons (Quiet Place!) */
+.btn {
+  border-radius: var(--radius-pill);
+  padding: 11px 24px;
+  font-family: var(--sans);
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(27, 45, 48, 0.06);
+}
+.btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+.btn-primary, .main-nav a.btn-primary {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: #FCFBF8;
+  box-shadow: 0 6px 16px rgba(220, 104, 90, 0.28);
+}
+.btn-primary:hover, .main-nav a.btn-primary:hover {
+  background: var(--burgundy-hover);
+  border-color: var(--burgundy-hover);
+  color: #FCFBF8;
+  box-shadow: 0 8px 20px rgba(220, 104, 90, 0.34);
+}
+.btn-secondary, .main-nav a.btn-secondary {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--slate-strong);
+}
+.btn-secondary:hover, .main-nav a.btn-secondary:hover {
+  background: var(--surface-blue);
+  border-color: var(--sky);
+  color: var(--slate-strong);
+}
+.badge {
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+}
+
+/* Framed Rounded Showcase Band for the 3D Story (Quiet Place hero placement!) */
+.launch-film-band {
+  background: transparent;
+  border-bottom: none;
+  padding: 22px clamp(16px, 3vw, 28px) 6px;
+}
+.launch-film-band .lf-stage {
+  max-width: var(--max);
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: var(--shadow-soft);
+  height: min(68vh, 560px);
+}
+.launch-film-band .lf3-ink-bar {
+  height: 0 !important;
+  display: none !important;
+}
+
+/* Rounded Card System Across Every Page */
+.hero {
+  background: transparent;
+  border-bottom: none;
+  padding: 36px 0 42px;
+}
+.hero-grid {
+  gap: 28px;
+  align-items: stretch;
+}
+.hero-main-col {
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  box-shadow: var(--shadow-soft);
+}
+.hero-slogan {
+  color: var(--plum);
+  font-family: var(--serif);
+  font-style: normal;
+  font-weight: 600;
+}
+.hero-stats-strip {
+  border-top: 1px solid var(--rule);
+  margin-top: 10px;
+}
+.hero-stat {
+  background: var(--surface-alt);
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+}
+.hero-ledger-col {
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 26px 26px 18px;
+  box-shadow: var(--shadow-soft);
+}
+.ledger-head {
+  border-bottom: 1.5px solid var(--rule);
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+}
+.ledger-row {
+  border-radius: 14px;
+  padding: 12px 12px;
+  margin-bottom: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--rule);
+  transition: transform 0.16s var(--ease), background-color 0.16s ease, border-color 0.16s ease;
+}
+.ledger-row:hover {
+  background: var(--surface-blue);
+  border-color: var(--sky);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+/* Process Rail, Pillars, Scoreboard, Form Shell, News, Ledger, Modals */
+.flow-step-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: 20px;
+  padding: 18px 18px;
+  box-shadow: 0 3px 12px rgba(27, 45, 48, 0.04);
+  transition: all 0.2s var(--ease);
+}
+.flow-step-btn.active {
+  background: var(--surface-blue);
+  border-color: var(--sky);
+  box-shadow: var(--shadow-soft);
+}
+.flow-detail-box,
+.pillars-ruled,
+.scoreboard-card,
+.form-shell,
+.news-card,
+.ticket-card,
+.kpi-card,
+.data-table-wrap,
+.modal-content,
+.ai-breakdown-card,
+.letter-reader-card {
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--rule);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.pillar-col {
+  border-radius: 20px;
+  background: var(--surface-alt);
+  border: 1px solid var(--rule);
+  padding: 24px;
+}
+.pillars-ruled {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  gap: 18px;
+  padding: 0;
+}
+
+/* Soft inputs & selects */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="search"],
+select,
+textarea,
+.filter-input {
+  border-radius: 14px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+input:focus, select:focus, textarea:focus, .filter-input:focus {
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(137, 174, 203, 0.24);
+  outline: none;
+}
+
+.file-drop {
+  border-radius: 18px;
+  border: 2px dashed var(--sky);
+  background: var(--surface-blue);
+}
+.file-drop:hover, .file-drop.is-dragover {
+  border-color: var(--burgundy);
+  background: var(--burgundy-soft);
+}
+.ai-bar-track { border-radius: 999px; background: var(--surface-alt); }
+.ai-bar-fill  { border-radius: 999px; background: var(--sky); }
+.ai-bar-row.is-top .ai-bar-fill { background: var(--burgundy); }
+.ai-bar-row.is-selected .ai-bar-fill { background: var(--teal); }
+
+/* ==================== Workspace Sidebar Shell (Wordly / Smartech / Midnight Garden!) ==================== */
+.ws-app-wrap {
+  max-width: var(--max);
+  margin: 28px auto 52px;
+  padding: 0 24px;
+}
+.ws-shell {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  gap: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  min-height: 700px;
+}
+.ws-sidebar {
+  background: linear-gradient(180deg, var(--surface-blue) 0%, #D4E2ED 100%);
+  border-right: 1px solid var(--rule);
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+[data-theme="dark"] .ws-sidebar {
+  background: linear-gradient(180deg, #2D2638 0%, #242130 100%);
+  border-right-color: var(--rule);
+}
+.ws-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 12px;
+  background: rgba(250, 248, 243, 0.72);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+[data-theme="dark"] .ws-profile {
+  background: rgba(38, 43, 54, 0.76);
+}
+.ws-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--ink-band);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; overflow: hidden;
+}
+.ws-profile strong { display: block; font-size: 0.86rem; color: var(--slate-strong); line-height: 1.2; }
+.ws-profile span   { font-size: 0.72rem; color: var(--slate-muted); }
+
+.ws-nav { display: flex; flex-direction: column; gap: 6px; }
+.ws-nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  color: var(--slate);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.ws-nav a:hover {
+  background: rgba(250, 248, 243, 0.65);
+  color: var(--slate-strong);
+  text-decoration: none;
+}
+.ws-nav a.active {
+  background: var(--surface);
+  color: var(--sky-deep);
+  box-shadow: 0 3px 10px rgba(27, 45, 48, 0.08);
+}
+[data-theme="dark"] .ws-nav a:hover { background: rgba(255, 255, 255, 0.07); }
+[data-theme="dark"] .ws-nav a.active { background: var(--surface-alt); color: var(--sky-deep); }
+.ws-nav-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--sky-deep); opacity: 0.4; flex-shrink: 0;
+}
+.ws-nav a.active .ws-nav-dot { background: var(--burgundy); opacity: 1; }
+
+.ws-sidebar-foot {
+  margin-top: auto;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(250, 248, 243, 0.66);
+  border: 1px solid var(--rule);
+  font-size: 0.78rem;
+  color: var(--slate-muted);
+}
+[data-theme="dark"] .ws-sidebar-foot { background: rgba(38, 43, 54, 0.72); }
+
+.ws-main {
+  padding: 32px 34px 40px;
+  min-width: 0;
+  background: var(--surface);
+}
+
+/* Smartech-inspired Radial Ring KPI Cards */
+.kpi-ring-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.kpi-ring-card {
+  border-radius: 20px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 3px 12px rgba(27, 45, 48, 0.04);
+}
+.kpi-ring-card.tint-teal  { background: var(--teal-soft); }
+.kpi-ring-card.tint-blue  { background: var(--surface-blue); }
+.kpi-ring-card.tint-plum  { background: var(--surface-plum); }
+.kpi-ring-card.tint-coral { background: var(--burgundy-soft); }
+.kpi-ring-card .kpi-label { font-size: 0.68rem; text-transform: uppercase; color: var(--slate-muted); margin-bottom: 4px; }
+.kpi-ring-card .kpi-val   { font-family: var(--serif); font-size: 1.48rem; font-weight: 700; color: var(--slate-strong); line-height: 1.1; white-space: nowrap; }
+.kpi-ring-card .kpi-sub   { font-size: 0.75rem; color: var(--slate-muted); margin-top: 3px; }
+.kpi-ring-svg { width: 58px; height: 58px; flex-shrink: 0; transform: rotate(-90deg); }
+.kpi-ring-bg  { fill: none; stroke: rgba(27, 45, 48, 0.12); stroke-width: 6; }
+[data-theme="dark"] .kpi-ring-bg { stroke: rgba(255, 255, 255, 0.14); }
+.kpi-ring-fg  { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Rounded chart bars & table polish */
+.chart-bars-wrap {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--rule);
+  border-radius: 20px;
+  padding: 24px 20px 18px;
+}
+.chart-bar { border-radius: 10px 10px 4px 4px; }
+.chart-bar.high { background: var(--teal); }
+.chart-bar.mid  { background: var(--champagne); }
+.chart-bar.low  { background: var(--burgundy); }
+
+.site-footer {
+  background: var(--ink-band);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  margin-top: 40px;
+}
+
+@media (max-width: 960px) {
+  .ws-shell { grid-template-columns: 1fr; }
+  .ws-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 16px;
+  }
+  .ws-nav { flex-direction: row; flex-wrap: wrap; }
+  .ws-sidebar-foot { display: none; }
+  .ws-main { padding: 22px 18px 28px; }
+  .hero-main-col { padding: 26px 22px; }
+}
+@media (max-width: 600px) {
+  .launch-film-band { padding: 12px 12px 4px; }
+  .launch-film-band .lf-stage { border-radius: 18px; }
+  .ws-app-wrap { padding: 0 12px; margin-top: 14px; }
+}

@@ -1,33 +1,22 @@
-# ==============================================================================
-# SUNWAI Node.js Core Backend & Frontend Static Server
-# ==============================================================================
-FROM node:20-alpine
+FROM node:24-alpine
 
-# Set working directory
 WORKDIR /app
+COPY package.json server.js cluster.js ./
+COPY lib ./lib
+COPY scripts ./scripts
+COPY css ./css
+COPY js ./js
+COPY assets ./assets
+COPY *.html ./
 
-# Set production environment
+RUN mkdir -p /app/data /app/uploads /app/backups && addgroup -S sunwai && adduser -S sunwai -G sunwai && chown -R sunwai:sunwai /app
+USER sunwai
+
 ENV NODE_ENV=production
 ENV PORT=3000
-
-# Copy package descriptors if present
-COPY package.json ./
-
-# Copy application source code
-COPY server.js ./
-COPY lib/ ./lib/
-COPY data/ ./data/
-COPY public/ ./public/
-
-# Create uploads directory
-RUN mkdir -p uploads
-
-# Expose server port
 EXPOSE 3000
 
-# Healthcheck to verify the web service is responsive
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-# Start the Node.js server
 CMD ["node", "server.js"]

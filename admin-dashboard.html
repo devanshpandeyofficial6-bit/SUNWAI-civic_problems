@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ward Accountability Dashboard, Sunwai</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=4.7">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.1">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label">Sunwai Staff Portal</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button">☾ Dark</button>
+      <div class="lang-toggle"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिंदी</button></div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="admin-dashboard.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav">
+      <select id="ward-filter-dropdown" class="filter-input" style="max-width:210px; padding:6px 10px; font-size:0.84rem;">
+        <option value="" data-i18n="opt_all_wards">All wards</option>
+        <option value="W12">Ward 12, Gomti Nagar</option>
+        <option value="W7">Ward 7, Hazratganj</option>
+        <option value="W9">Ward 9, Charbagh</option>
+        <option value="W4">Ward 4, Chowk</option>
+        <option value="W15">Ward 15, Alambagh</option>
+        <option value="W21">Ward 21, Aliganj</option>
+      </select>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" data-i18n="btn_export_pdf">Export Report (PDF)</button>
+      <a href="login.html" class="btn btn-primary btn-sm" id="auth-btn" data-i18n="nav_login">Staff Sign In</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="logout-btn" style="display:none;" onclick="sunwaiLogout()" data-i18n="sign_out">Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="ws-app-wrap">
+    <div class="ws-shell">
+      <aside class="ws-sidebar" aria-label="Workspace navigation">
+        <div class="ws-profile">
+          <span class="ws-avatar"><img src="assets/logo.svg" width="38" height="38" alt="Sunwai"></span>
+          <div>
+            <strong>Sunwai Desk</strong>
+            <span data-i18n="admin_kicker">Municipal Oversight</span>
+          </div>
+        </div>
+
+        <nav class="ws-nav">
+          <a href="admin-dashboard.html" class="active"><span class="ws-nav-dot"></span><span data-i18n="ws_admin">Dashboard</span></a>
+          <a href="track.html"><span class="ws-nav-dot"></span><span data-i18n="nav_track">Public Ledger</span></a>
+          <a href="dispatch.html"><span class="ws-nav-dot"></span><span data-i18n="ws_dispatch">Dispatch</span></a>
+          <a href="fieldworker.html"><span class="ws-nav-dot"></span><span data-i18n="ws_field">Field Crew</span></a>
+          <a href="news.html"><span class="ws-nav-dot"></span><span data-i18n="nav_news">Civic News</span></a>
+          <a href="report.html"><span class="ws-nav-dot"></span><span data-i18n="nav_report">Report</span></a>
+        </nav>
+
+        <div class="ws-sidebar-foot">
+          <strong style="color:var(--slate-strong); display:block; margin-bottom:4px;">Lucknow Wards</strong>
+          <span data-i18n="admin_sub">Overview across all participating wards</span>
+        </div>
+      </aside>
+
+      <div class="ws-main">
+        <div class="section-head-split" style="border-bottom:none; padding-bottom:0; margin-bottom:24px;">
+          <div>
+            <div class="kicker"><span data-i18n="admin_kicker">Municipal Oversight</span></div>
+            <h1 style="font-size:2.05rem; margin-bottom:4px;" data-i18n="admin_title">Ward Accountability Dashboard</h1>
+            <p id="view-scope-label" style="color:var(--slate-muted); margin:0;" data-i18n="admin_sub">Overview across all participating wards</p>
+          </div>
+          <span class="badge badge-teal"><span class="live-dot"></span> <span data-i18n="admin_live">Live updates</span></span>
+        </div>
+
+        <div class="kpi-ring-grid">
+          <div class="kpi-ring-card tint-teal">
+            <div>
+              <div class="kpi-label" data-i18n="kpi_verified">Verified closures</div>
+              <div class="kpi-val" id="kpi-verified"><div class="skeleton sk-num"></div></div>
+              <div class="kpi-sub" data-i18n="kpi_verified_s">Citizen-confirmed</div>
+            </div>
+            <svg class="kpi-ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle class="kpi-ring-bg" cx="30" cy="30" r="24"/>
+              <circle class="kpi-ring-fg" id="ring-verified" cx="30" cy="30" r="24" stroke="var(--teal)" stroke-dasharray="150.8" stroke-dashoffset="36"/>
+            </svg>
+          </div>
+
+          <div class="kpi-ring-card tint-blue">
+            <div>
+              <div class="kpi-label" data-i18n="kpi_avg">Avg resolution</div>
+              <div class="kpi-val" id="kpi-avg-days"><div class="skeleton sk-num"></div></div>
+              <div class="kpi-sub" data-i18n="kpi_avg_s">Days to close</div>
+            </div>
+            <svg class="kpi-ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle class="kpi-ring-bg" cx="30" cy="30" r="24"/>
+              <circle class="kpi-ring-fg" id="ring-avg" cx="30" cy="30" r="24" stroke="var(--sky-deep)" stroke-dasharray="150.8" stroke-dashoffset="54"/>
+            </svg>
+          </div>
+
+          <div class="kpi-ring-card tint-plum">
+            <div>
+              <div class="kpi-label" data-i18n="kpi_reopen">Reopen rate</div>
+              <div class="kpi-val" id="kpi-dispute"><div class="skeleton sk-num"></div></div>
+              <div class="kpi-sub" data-i18n="kpi_reopen_s">Disputed fixes</div>
+            </div>
+            <svg class="kpi-ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle class="kpi-ring-bg" cx="30" cy="30" r="24"/>
+              <circle class="kpi-ring-fg" id="ring-dispute" cx="30" cy="30" r="24" stroke="var(--plum)" stroke-dasharray="150.8" stroke-dashoffset="128"/>
+            </svg>
+          </div>
+
+          <div class="kpi-ring-card tint-coral">
+            <div>
+              <div class="kpi-label" data-i18n="kpi_overdue">Past deadline</div>
+              <div class="kpi-val" style="color:var(--burgundy);" id="kpi-breaches"><div class="skeleton sk-num"></div></div>
+              <div class="kpi-sub" data-i18n="kpi_overdue_s">Requires action</div>
+            </div>
+            <svg class="kpi-ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle class="kpi-ring-bg" cx="30" cy="30" r="24"/>
+              <circle class="kpi-ring-fg" id="ring-breaches" cx="30" cy="30" r="24" stroke="var(--burgundy)" stroke-dasharray="150.8" stroke-dashoffset="98"/>
+            </svg>
+          </div>
+        </div>
+
+      <div style="margin-bottom:40px;">
+        <div class="section-head-split" style="margin-bottom:14px;">
+          <h3 style="margin:0;" data-i18n="score_title">Civic Health Score by Ward</h3>
+          <span style="font-size:0.78rem; color:var(--slate-muted);"><span data-i18n="legend_healthy">Healthy (70+)</span> · <span data-i18n="legend_mod">Moderate ( to )</span> · <span data-i18n="legend_low">Needs attention (&lt;50)</span></span>
+        </div>
+        <div class="chart-bars-wrap" id="admin-chart-bars"></div>
+      </div>
+
+      <div style="margin-bottom:40px;">
+        <h3 style="margin-bottom:12px;" data-i18n="rank_title">Ward Ranking</h3>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th data-i18n="th_rank">Rank</th><th data-i18n="th_ward">Ward</th><th data-i18n="th_score">Score</th><th data-i18n="th_open">Open</th><th data-i18n="th_reopen">Reopened</th><th data-i18n="th_overdue">Overdue</th><th data-i18n="th_trend">Trend</th></tr>
+            </thead>
+            <tbody id="ranking-table-body"><tr><td colspan="7"><div class="skeleton sk-line"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-bottom:40px;">
+        <h3 style="margin-bottom:4px;" data-i18n="hotspots_title">Emerging Hotspots</h3>
+        <p style="font-size:0.88rem; color:var(--slate-muted); margin-bottom:16px;" data-i18n="hotspots_sub">Wards showing elevated complaint volume in recent days.</p>
+        <div id="hotspot-cards" class="pillars-ruled" style="grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); border-top:2px solid var(--rule-ink);"></div>
+      </div>
+
+      <div style="margin-bottom:36px;">
+        <h3 style="margin-bottom:12px;" data-i18n="overdue_title">Overdue Register</h3>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th data-i18n="th_ticket">Ticket</th><th data-i18n="th_issue">Issue</th><th data-i18n="th_ward">Ward</th><th data-i18n="th_type">Type</th><th data-i18n="th_action">Action</th></tr></thead>
+            <tbody id="breach-table-body"><tr><td colspan="5"><div class="skeleton sk-line"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details id="post-news-panel" style="display:none; border-top:1px solid var(--rule); padding:16px 0; margin-bottom:8px;">
+        <summary style="cursor:pointer; font-size:0.88rem; font-weight:700; color:var(--burgundy);" data-i18n="news_post_summary">Publish an official ward notice</summary>
+        <form id="post-news-form" style="max-width:640px; margin-top:14px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-row"><label data-i18n="news_post_title_en">Headline (English)</label><input type="text" id="n-title-en" required maxlength="180"></div>
+            <div class="form-row"><label data-i18n="news_post_title_hi">Headline (Hindi, optional)</label><input type="text" id="n-title-hi" maxlength="180"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-row">
+              <label data-i18n="lbl_category">Category</label>
+              <select id="n-cat">
+                <option value="notice">Notice</option>
+                <option value="roads">Roads</option>
+                <option value="water">Water</option>
+                <option value="power">Lighting</option>
+                <option value="sanitation">Sanitation</option>
+                <option value="general">General</option>
+              </select>
+            </div>
+            <div class="form-row"><label data-i18n="lbl_ward">Ward</label><select id="n-ward"><option value="">Citywide</option><option value="W4">Ward 4</option><option value="W7">Ward 7</option><option value="W9">Ward 9</option><option value="W12">Ward 12</option><option value="W15">Ward 15</option><option value="W21">Ward 21</option></select></div>
+          </div>
+          <div class="form-row"><label data-i18n="news_post_body">Bulletin details</label><textarea id="n-body" required maxlength="1800"></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="news_post_btn">Publish Notice</button>
+        </form>
+      </details>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js?v=7.7"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=7.7"></script>
+<script>
+let currentUser = null;
+async function initAuthUI() {
+  currentUser = await sunwaiFetchMe();
+  if (!currentUser || !sunwaiHasRole(currentUser, ["commissioner", "ward_admin"])) {
+    window.location.replace("login.html");
+    return false;
+  }
+  document.getElementById("auth-btn").style.display = "none";
+  document.getElementById("logout-btn").style.display = "inline-flex";
+  if (sunwaiHasRole(currentUser, ["ward_admin"])) {
+    document.getElementById("post-news-panel").style.display = "block";
+  }
+  if (!sunwaiHasRole(currentUser, ["commissioner"]) && currentUser.wardId) {
+    const dd = document.getElementById("ward-filter-dropdown"); dd.value = currentUser.wardId; dd.disabled = true;
+  }
+  return true;
+}
+
+async function initDashboard() {
+  const w = document.getElementById("ward-filter-dropdown").value;
+  try {
+    const [statsRes, compRes, hotRes] = await Promise.all([
+      sunwaiFetch(`/api/stats${w ? "?ward=" + encodeURIComponent(w) : ""}`),
+      sunwaiFetchComplaintsPage({ ward: w, page: 1, limit: 50 }),
+      sunwaiFetch(`/api/hotspots${w ? "?ward=" + encodeURIComponent(w) : ""}`),
+    ]);
+    const { stats } = await statsRes.json();
+    document.getElementById("kpi-verified").textContent = stats.verifiedResolutions.toLocaleString();
+    document.getElementById("kpi-avg-days").textContent = `${stats.avgResolutionDays.toFixed(1)} ${sunwaiT("stat_days_unit")}`;
+    document.getElementById("kpi-dispute").textContent = `${stats.disputeRatePercent}%`;
+    document.getElementById("kpi-breaches").textContent = String(stats.slaBreachesOpen);
+    // Drive live radial SVG progress rings
+    const C = 150.8;
+    const setRing = (id, pct) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("stroke-dashoffset", String((C * (1 - Math.max(0.05, Math.min(1, pct / 100)))).toFixed(1)));
+    };
+    const avgScore = stats.wardLeaderboard.length ? stats.wardLeaderboard.reduce((s, r) => s + r.score, 0) / stats.wardLeaderboard.length : 72;
+    setRing("ring-verified", Math.min(96, avgScore));
+    setRing("ring-avg", Math.max(18, 100 - stats.avgResolutionDays * 10));
+    setRing("ring-dispute", stats.disputeRatePercent);
+    setRing("ring-breaches", Math.min(95, stats.slaBreachesOpen * 10));
+
+    document.getElementById("admin-chart-bars").innerHTML = stats.wardLeaderboard.map((row, i) => {
+      const cls = row.score >= 70 ? "high" : row.score >= 50 ? "mid" : "low";
+      return `<div class="chart-bar-col"><span class="chart-bar-value">${sunwaiEscapeHtml(row.score)}</span><div class="chart-bar ${cls}" style="height:${Math.max(14, (row.score / 100) * 175)}px; animation-delay:${i * 65}ms;"></div><span class="chart-bar-label">${sunwaiEscapeHtml(String(row.wardName).split(",")[0].trim())}</span></div>`;
+    }).join("");
+
+    document.getElementById("ranking-table-body").innerHTML = stats.wardLeaderboard.map((row, i) => `
+      <tr>
+        <td><strong>#${i + 1}</strong></td>
+        <td><strong>${sunwaiEscapeHtml(row.wardName)}</strong></td>
+        <td><strong style="color:${row.score >= 70 ? "var(--teal)" : row.score >= 50 ? "var(--champagne-deep)" : "var(--burgundy)"};">${sunwaiEscapeHtml(row.score)}</strong></td>
+        <td>${sunwaiEscapeHtml(row.pending)}</td><td>${sunwaiEscapeHtml(row.disputed)}</td><td>${sunwaiEscapeHtml(row.breaches)}</td>
+        <td><span class="badge ${row.trend.startsWith("+") ? "badge-teal" : "badge-reported"}">${sunwaiEscapeHtml(row.trend)}</span></td>
+      </tr>`).join("");
+
+    const { predictions } = await hotRes.json();
+    document.getElementById("hotspot-cards").innerHTML = predictions.map(h => `
+      <div class="pillar-col" style="padding:20px 20px 18px; border-bottom:1px solid var(--rule);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+          <span class="pillar-num" style="margin:0;">${sunwaiEscapeHtml(h.wardName)}</span>
+          <span class="badge ${h.risk === "high" ? "badge-merged" : "badge-reported"}">${sunwaiEscapeHtml(h.growthRate)}</span>
+        </div>
+        <h4 style="margin:0 0 6px;">${sunwaiEscapeHtml(sunwaiCategoryLabel(h.category))}</h4>
+        <p style="font-size:0.86rem; margin-bottom:14px;">${sunwaiEscapeHtml(h.action)}</p>
+        <a href="dispatch.html" class="btn btn-secondary btn-sm">${sunwaiEscapeHtml(sunwaiT("btn_assign_crew"))}</a>
+      </div>`).join("");
+
+    const breaches = (compRes.data.complaints || []).filter(sunwaiIsSlaBreached);
+    document.getElementById("breach-table-body").innerHTML = breaches.length ? breaches.map(c => `
+      <tr>
+        <td><strong style="color:var(--burgundy);">#${sunwaiEscapeHtml(c.id)}</strong></td>
+        <td>${sunwaiEscapeHtml(c.title)}</td><td>${sunwaiEscapeHtml(c.wardName)}</td>
+        <td>${sunwaiEscapeHtml(sunwaiCategoryLabel(c.category))}</td>
+        <td><a href="track.html?search=${encodeURIComponent(c.id)}" class="btn btn-secondary btn-sm">${sunwaiEscapeHtml(sunwaiT("btn_open"))}</a></td>
+      </tr>`).join("") : `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--teal);">${sunwaiEscapeHtml(sunwaiT("no_overdue"))}</td></tr>`;
+  } catch {}
+}
+
+document.getElementById("post-news-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const res = await sunwaiFetch("/api/news", {
+      method: "POST",
+      csrf: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        titleEn: document.getElementById("n-title-en").value.trim(),
+        titleHi: document.getElementById("n-title-hi").value.trim(),
+        category: document.getElementById("n-cat").value,
+        ward: document.getElementById("n-ward").value || null,
+        bodyEn: document.getElementById("n-body").value.trim(),
+      }),
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Failed to publish");
+    document.getElementById("post-news-form").reset();
+    sunwaiToast(sunwaiT("news_published_ok"), "success");
+  } catch (err) { sunwaiToast(err.message, "error"); }
+});
+
+document.getElementById("ward-filter-dropdown").addEventListener("change", initDashboard);
+document.addEventListener("DOMContentLoaded", async () => { if (await initAuthUI()) await initDashboard(); });
+document.addEventListener("sunwai:langchange", initDashboard);
+</script>
+</body>
+</html>

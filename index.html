@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunwai, Because You Deserve an Answer</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=6.8">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.1">
+<link rel="stylesheet" href="css/launch-film.css?v=7.8">
+</head>
+<body>
+<a href="#main-content" class="skip-link" data-i18n="skip_content">Skip to main content</a>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button" aria-label="Toggle dark mode">☾ Dark</button>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="hi">हिंदी</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+
+    <form class="header-search-form" id="header-search-form" role="search">
+      <input type="text" id="header-search-input" data-i18n-placeholder="search_ph" placeholder="Ticket ID (SNW-4471)" aria-label="Track ticket by ID">
+      <button type="submit" data-i18n="btn_track">Track</button>
+    </form>
+
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html" class="current" data-i18n="nav_home">Home</a>
+      <a href="report.html" data-i18n="nav_report">Report</a>
+      <a href="track.html" data-i18n="nav_track">Public Ledger</a>
+      <a href="news.html" data-i18n="nav_news">Civic News</a>
+      <a href="login.html" data-i18n="nav_login">Staff Sign In</a>
+      <a href="report.html" class="btn btn-primary btn-sm" data-i18n="nav_cta">File a Grievance</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <!-- Full-Width 55-Second Cinematic Launch Film -->
+  <section class="launch-film-band" id="launch-film-mount" aria-label="Sunwai cinematic brand introduction"></section>
+
+  <!-- Editorial Split Hero (Real Sunwai Platform) -->
+  <section class="hero" id="sunwai-platform-hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-main-col">
+          <div class="kicker"><span class="live-dot"></span><span data-i18n="hero_edition">Public Service Ledger · Lucknow Wards</span></div>
+          <h1 data-i18n="hero_title">Report a civic issue once. Follow it until it is truly fixed.</h1>
+          <p class="hero-slogan" data-i18n="hero_slogan">Because you deserve an answer.</p>
+          <p class="hero-lede" data-i18n="hero_lede">Sunwai records potholes, broken streetlights, water leaks, and waste issues directly into the responsible ward queue, and closes a case only after citizens confirm the repair.</p>
+          <div class="hero-actions">
+            <a href="report.html" class="btn btn-primary" data-i18n="hero_cta_primary">File a Grievance</a>
+            <a href="track.html" class="btn btn-secondary" data-i18n="hero_cta_secondary">View Public Ledger</a>
+          </div>
+          <div class="hero-stats-strip">
+            <div class="hero-stat">
+              <strong id="hero-verified"></strong>
+              <span data-i18n="hero_stat_verified">Verified closures</span>
+            </div>
+            <div class="hero-stat">
+              <strong id="hero-avg-days"></strong>
+              <span data-i18n="hero_stat_avg">Avg resolution</span>
+            </div>
+            <div class="hero-stat">
+              <strong id="hero-breaches"></strong>
+              <span data-i18n="hero_stat_overdue">Past deadline</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-ledger-col" aria-label="Latest public updates">
+          <div class="ledger-head">
+            <h3 data-i18n="ledger_head">Latest Public Entries</h3>
+            <a href="track.html" data-i18n="ledger_all">Open full ledger</a>
+          </div>
+          <div id="hero-reports-list">
+            <div class="skeleton-card" style="min-height:80px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
+            <div class="skeleton-card" style="min-height:80px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
+            <div class="skeleton-card" style="min-height:80px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architectural 4-Stage Process Rail -->
+  <section>
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker"><span data-i18n="flow_kicker">How a Complaint Moves</span></div>
+        <h2 data-i18n="flow_title">Four transparent stages, zero black boxes</h2>
+      </div>
+
+      <div class="reveal reveal-delay-1">
+        <div class="flow-svg-line" aria-hidden="true">
+          <svg viewBox="0 0 920 26" width="100%" height="26" style="display:block;">
+            <defs>
+              <linearGradient id="flowTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#DC685A"/>
+                <stop offset="38%" stop-color="#DDA853"/>
+                <stop offset="72%" stop-color="#89AECB"/>
+                <stop offset="100%" stop-color="#4E8E84"/>
+              </linearGradient>
+            </defs>
+            <line x1="20" y1="13" x2="900" y2="13" stroke="var(--rule-strong)" stroke-width="1.5"/>
+            <line x1="20" y1="13" x2="900" y2="13" stroke="url(#flowTrackGrad)" stroke-width="2.6" opacity="0.9"/>
+            <circle cx="20" cy="13" r="4.5" fill="#DC685A"/>
+            <circle cx="313" cy="13" r="4.5" fill="#DDA853"/>
+            <circle cx="606" cy="13" r="4.5" fill="#89AECB"/>
+            <circle cx="900" cy="13" r="5" fill="#4E8E84"/>
+            <circle r="5.5" fill="#4E8E84">
+              <animateMotion dur="6.2s" repeatCount="indefinite" path="M 20 13 L 900 13"/>
+            </circle>
+          </svg>
+        </div>
+
+        <div class="flow-steps-grid">
+          <button type="button" class="flow-step-btn active" data-stage="0">
+            <span class="flow-step-num">01</span>
+            <span class="flow-step-title" data-i18n="step_1_t">Report</span>
+            <span class="flow-step-sub" data-i18n="step_1_s">Photo &amp; location, no login</span>
+          </button>
+          <button type="button" class="flow-step-btn" data-stage="1">
+            <span class="flow-step-num">02</span>
+            <span class="flow-step-title" data-i18n="step_2_t">Route</span>
+            <span class="flow-step-sub" data-i18n="step_2_s">Matched to the right ward</span>
+          </button>
+          <button type="button" class="flow-step-btn" data-stage="2">
+            <span class="flow-step-num">03</span>
+            <span class="flow-step-title" data-i18n="step_3_t">Resolve</span>
+            <span class="flow-step-sub" data-i18n="step_3_s">Grouped crew dispatch</span>
+          </button>
+          <button type="button" class="flow-step-btn" data-stage="3">
+            <span class="flow-step-num">04</span>
+            <span class="flow-step-title" data-i18n="step_4_t">Confirm</span>
+            <span class="flow-step-sub" data-i18n="step_4_s">Verified by citizens</span>
+          </button>
+        </div>
+
+        <div class="flow-detail-row">
+          <div style="max-width:620px;">
+            <h3 id="flow-stage-heading" style="margin-bottom:6px;">File directly from where you stand in under thirty seconds.</h3>
+            <p id="flow-stage-copy" style="color:var(--slate-muted); margin:0;">Attach a photo, confirm your pin on the map, and receive a permanent tracking ID without creating an account.</p>
+          </div>
+          <a href="report.html" id="flow-stage-cta" class="btn btn-secondary btn-sm">File a Grievance</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ward Civic News & Official Bulletins -->
+  <section class="band-surface" id="ward-news">
+    <div class="container">
+      <div class="section-head-split reveal" style="border-bottom:none; padding-bottom:0; margin-bottom:16px;">
+        <div>
+          <div class="kicker"><span class="live-dot"></span><span data-i18n="news_kicker">Ward Bulletins &amp; Advisories</span></div>
+          <h2 style="margin-bottom:4px;" data-i18n="news_title">Civic News</h2>
+          <p style="margin:0; color:var(--slate-muted);" data-i18n="news_sub">Official notices, maintenance advisories, and local civic updates for your ward.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <select id="home-news-ward" class="filter-input" style="max-width:210px; padding:6px 10px; font-size:0.84rem;" aria-label="Filter news by ward"></select>
+          <a href="news.html" class="btn btn-secondary btn-sm" data-i18n="news_all_link">All bulletins</a>
+        </div>
+      </div>
+
+      <div class="news-toolbar reveal">
+        <div class="news-tabs" id="home-news-tabs" role="tablist">
+          <button type="button" class="news-tab active" data-cat="" data-i18n="news_cat_all">All</button>
+          <button type="button" class="news-tab" data-cat="notice" data-i18n="news_cat_notice">Notices</button>
+          <button type="button" class="news-tab" data-cat="roads" data-i18n="news_cat_roads">Roads</button>
+          <button type="button" class="news-tab" data-cat="water" data-i18n="news_cat_water">Water</button>
+          <button type="button" class="news-tab" data-cat="power" data-i18n="news_cat_power">Lighting</button>
+          <button type="button" class="news-tab" data-cat="sanitation" data-i18n="news_cat_sanitation">Sanitation</button>
+        </div>
+      </div>
+
+      <div id="home-news-content" class="reveal reveal-delay-1" aria-live="polite">
+        <div class="skeleton-card"></div>
+      </div>
+      <p class="news-sample-note" data-i18n="news_sample_note">Sample municipal bulletins for demonstration.</p>
+    </div>
+  </section>
+
+  <!-- Ruled 3-Column Principles -->
+  <section>
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="kicker"><span data-i18n="why_kicker">Why It Works</span></div>
+        <h2 data-i18n="why_title">Designed for citizens and municipal teams alike</h2>
+      </div>
+      <div class="pillars-ruled reveal reveal-delay-1">
+        <div class="pillar-col">
+          <span class="pillar-num" data-i18n="p1_k">Frictionless Entry</span>
+          <h3 data-i18n="p1_t">Anyone can report in Hindi or English</h3>
+          <p data-i18n="p1_d">No passwords, no confusing department forms, and automatic location tagging ensure genuine issues reach the queue quickly.</p>
+        </div>
+        <div class="pillar-col">
+          <span class="pillar-num" data-i18n="p2_k">Coordinated Action</span>
+          <h3 data-i18n="p2_t">Less wasted travel for repair crews</h3>
+          <p data-i18n="p2_d">Clustering nearby complaints lets one crew solve multiple tickets in a single outing while respecting strict SLA deadlines.</p>
+        </div>
+        <div class="pillar-col">
+          <span class="pillar-num" data-i18n="p3_k">Independent Closure</span>
+          <h3 data-i18n="p3_t">Trust backed by citizen verification</h3>
+          <p data-i18n="p3_d">Ward scores count only citizen-confirmed repairs, rewarding reliable departments and surfacing persistent bottlenecks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Civic Health Score Index -->
+  <section>
+    <div class="container">
+      <div class="section-head-split reveal">
+        <div>
+          <div class="kicker"><span data-i18n="score_kicker">Accountability Index</span></div>
+          <h2 style="margin-bottom:4px;" data-i18n="score_title">Civic Health Score by Ward</h2>
+          <p style="margin:0; color:var(--slate-muted);" data-i18n="score_sub">Compiled exclusively from citizen-confirmed closures, never unverified department claims.</p>
+        </div>
+        <a href="track.html" class="btn btn-secondary btn-sm" data-i18n="hero_cta_secondary">View Public Ledger</a>
+      </div>
+
+      <div class="chart-bars-wrap reveal reveal-delay-1" id="homepage-chart-bars" aria-live="polite">
+        <div class="skeleton" style="flex:1; height:60%;"></div>
+        <div class="skeleton" style="flex:1; height:80%;"></div>
+        <div class="skeleton" style="flex:1; height:50%;"></div>
+        <div class="skeleton" style="flex:1; height:65%;"></div>
+        <div class="skeleton" style="flex:1; height:40%;"></div>
+        <div class="skeleton" style="flex:1; height:55%;"></div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:26px; margin-top:16px; font-size:0.78rem; color:var(--slate-muted); flex-wrap:wrap;">
+        <span><span style="display:inline-block; width:10px; height:10px; background:var(--teal); margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_healthy">Healthy (70+)</span></span>
+        <span><span style="display:inline-block; width:10px; height:10px; background:var(--champagne); margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_mod">Moderate ( to )</span></span>
+        <span><span style="display:inline-block; width:10px; height:10px; background:var(--burgundy); margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_low">Needs attention (&lt;50)</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bulletin Reader Modal -->
+<div id="news-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="news-modal-title">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="news-modal-tag" class="badge badge-teal"></span>
+        <span id="news-modal-source" style="font-size:0.76rem; color:var(--champagne);"></span>
+      </div>
+      <button type="button" onclick="closeNewsModal()" aria-label="Close" style="background:transparent; border:none; color:var(--on-dark); font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="news-modal-meta" style="font-size:0.78rem; color:var(--slate-muted); margin-bottom:10px;"></div>
+      <h2 id="news-modal-title" style="font-size:1.5rem; margin-bottom:14px;"></h2>
+      <p id="news-modal-body" style="color:var(--slate); line-height:1.72; margin-bottom:22px;"></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a id="news-modal-ext" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="display:none;" data-i18n="news_source_link">Read original article ↗</a>
+        <a href="report.html" class="btn btn-secondary btn-sm" data-i18n="news_related_cta">Report a related issue</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Verification Modal -->
+<div id="trust-loop-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:1.05rem; color:var(--on-dark);" data-i18n="modal_confirm_h">Citizen Verification</h3>
+      <button type="button" onclick="closeTrustLoopModal()" aria-label="Close" style="background:transparent; border:none; color:var(--on-dark); font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <strong id="modal-ticket-title"></strong>
+      <p id="modal-ticket-sub" style="margin:4px 0 0; font-size:0.86rem; color:var(--slate-muted);"></p>
+      <div class="before-after-grid">
+        <div class="before-after-box">
+          <img id="modal-photo-before" src="" alt="Before" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/logo.svg';">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--slate-muted);" data-i18n="modal_before">Before</span>
+        </div>
+        <div class="before-after-box" id="modal-after-wrap">
+          <img id="modal-photo-after" src="" alt="After" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/logo.svg';">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--teal);" data-i18n="modal_after">After</span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+        <button type="button" class="btn btn-teal" onclick="handleTrustLoop('confirm')" data-i18n="btn_confirm_fix">Confirm Repair</button>
+        <button type="button" class="btn btn-danger" onclick="handleTrustLoop('dispute')" data-i18n="btn_reopen_issue">Reopen Issue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <!-- Subtle civic dome line-art watermark -->
+  <svg class="footer-dome" viewBox="0 0 320 140" fill="none" stroke="#CEB178" stroke-width="1.5" aria-hidden="true">
+    <path d="M20 130 H300"/>
+    <path d="M50 130 V88 H270 V130"/>
+    <path d="M90 88 C90 36, 230 36, 230 88"/>
+    <path d="M160 36 V14"/>
+    <path d="M160 16 H182 V28 H160"/>
+    <path d="M80 130 V98 M112 130 V98 M144 130 V98 M176 130 V98 M208 130 V98 M240 130 V98"/>
+  </svg>
+  <div class="container">
+    <div>
+      <div style="font-family:var(--serif); font-size:1.25rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+      <div style="font-size:0.84rem; margin-top:2px;" data-i18n="footer_tagline">Because you deserve an answer.</div>
+      <div style="font-size:0.78rem; margin-top:8px; opacity:0.8;" data-i18n="footer_note">Smart Cities &amp; Public Services civic accountability prototype.</div>
+    </div>
+    <div style="text-align:right; font-size:0.8rem;">
+      <div style="color:var(--champagne); font-weight:700;" data-i18n="footer_team">Team GIT BASH</div>
+      <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js?v=8.1"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=6.0"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/film-3d.js?v=7.9"></script>
+<script>
+let currentModalId = null;
+let heroFeed = [];
+let activeStage = 0;
+let storyIdx = 0;
+let latestStats = null;
+let homeNews = [];
+let homeNewsCat = "";
+
+function newsField(item, base) {
+  return sunwaiGetLang() === "hi" ? (item[`${base}Hi`] || item[`${base}En`]) : item[`${base}En`];
+}
+
+function populateHomeNewsWards() {
+  const sel = document.getElementById("home-news-ward");
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">${sunwaiEscapeHtml(sunwaiT("opt_all_wards"))}</option>` +
+    SUNWAI_WARDS.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+  sel.value = prev;
+}
+
+function renderHomeNews() {
+  const el = document.getElementById("home-news-content");
+  if (!el) return;
+  if (!homeNews.length) {
+    el.innerHTML = sunwaiRenderEmptyState(sunwaiT("news_empty_t"), sunwaiT("news_empty_d"));
+    return;
+  }
+  const [lead, ...rest] = homeNews;
+  const leadTagCls = lead.isOfficial ? "badge-teal" : "badge-reported";
+  const leadTag = sunwaiT(lead.isOfficial ? "news_official_tag" : "news_desk_tag");
+  el.innerHTML = `
+    <div class="news-editorial-grid">
+      <article class="news-lead-article" data-news-id="${sunwaiEscapeHtml(lead.id)}">
+        <div class="news-meta-line">
+          <span class="badge ${leadTagCls}">${sunwaiEscapeHtml(leadTag)}</span>
+          <span>${sunwaiEscapeHtml(lead.sourceName)}</span>
+          <span>·</span>
+          <span>${sunwaiEscapeHtml(sunwaiFormatDate(lead.publishedAt))}</span>
+        </div>
+        <h3 class="news-lead-title">${sunwaiEscapeHtml(newsField(lead, "title"))}</h3>
+        <p class="news-lead-summary">${sunwaiEscapeHtml(newsField(lead, "summary"))}</p>
+        <div style="font-size:0.8rem; font-weight:700; color:var(--burgundy);">
+          ${sunwaiEscapeHtml(lead.wardName || sunwaiT("news_citywide"))} · ${sunwaiEscapeHtml(sunwaiT("news_read_more"))} →
+        </div>
+      </article>
+      <div class="news-wire-col">
+        ${rest.slice(0, 4).map(item => `
+          <article class="news-wire-item" data-news-id="${sunwaiEscapeHtml(item.id)}">
+            <div class="news-meta-line" style="margin-bottom:2px;">
+              <span style="font-weight:700; color:${item.isOfficial ? "var(--teal)" : "var(--champagne-deep)"}; text-transform:uppercase; letter-spacing:0.05em;">${sunwaiEscapeHtml(sunwaiT(item.isOfficial ? "news_official_tag" : "news_desk_tag"))}</span>
+              <span>·</span>
+              <span>${sunwaiEscapeHtml(item.wardName || sunwaiT("news_citywide"))}</span>
+              <span>·</span>
+              <span>${sunwaiEscapeHtml(sunwaiFormatDate(item.publishedAt))}</span>
+            </div>
+            <div class="news-wire-title">${sunwaiEscapeHtml(newsField(item, "title"))}</div>
+            <p class="news-wire-summary">${sunwaiEscapeHtml(newsField(item, "summary"))}</p>
+          </article>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  el.querySelectorAll("[data-news-id]").forEach(node => {
+    node.addEventListener("click", () => openNewsModal(node.getAttribute("data-news-id")));
+  });
+}
+
+function openNewsModal(id) {
+  const item = homeNews.find(n => n.id === id);
+  if (!item) return;
+  document.getElementById("news-modal-tag").textContent = sunwaiT(item.isOfficial ? "news_official_tag" : "news_desk_tag");
+  document.getElementById("news-modal-tag").className = `badge ${item.isOfficial ? "badge-teal" : "badge-reported"}`;
+  document.getElementById("news-modal-source").textContent = item.sourceName;
+  document.getElementById("news-modal-meta").textContent = `${item.wardName || sunwaiT("news_citywide")} · ${sunwaiFormatDate(item.publishedAt)}`;
+  document.getElementById("news-modal-title").textContent = newsField(item, "title");
+  document.getElementById("news-modal-body").textContent = newsField(item, "body");
+  const extLink = document.getElementById("news-modal-ext");
+  const safeExt = sunwaiSafeUrl(item.url);
+  if (safeExt) { extLink.href = safeExt; extLink.style.display = "inline-flex"; }
+  else { extLink.style.display = "none"; }
+  document.getElementById("news-modal").style.display = "flex";
+}
+
+function closeNewsModal() { document.getElementById("news-modal").style.display = "none"; }
+
+async function loadHomeNews() {
+  const ward = document.getElementById("home-news-ward")?.value || "";
+  const qs = new URLSearchParams({ limit: "5", lang: sunwaiGetLang() });
+  if (ward) qs.set("ward", ward);
+  if (homeNewsCat) qs.set("category", homeNewsCat);
+  try {
+    const res = await sunwaiFetch(`/api/news?${qs.toString()}`);
+    if (!res.ok) return;
+    const payload = await res.json();
+    homeNews = payload.news || [];
+    const noteEl = document.querySelector("#ward-news .news-sample-note");
+    if (noteEl) noteEl.textContent = sunwaiT(payload.sourceMode === "offline" ? "news_offline_note" : "news_sample_note");
+    renderHomeNews();
+  } catch {}
+}
+
+function closeTrustLoopModal() { document.getElementById("trust-loop-modal").style.display = "none"; }
+
+function openTrustLoopModal(ticket) {
+  currentModalId = ticket.id;
+  document.getElementById("modal-ticket-title").textContent = ticket.title;
+  document.getElementById("modal-ticket-sub").textContent = `#${ticket.id} · ${ticket.wardName || sunwaiWardById(ticket.ward).name}`;
+  document.getElementById("modal-photo-before").src = sunwaiSafeUrl(ticket.photoBefore) || "assets/logo.svg";
+  const aUrl = sunwaiSafeUrl(ticket.photoAfter);
+  document.getElementById("modal-after-wrap").style.display = aUrl ? "block" : "none";
+  if (aUrl) document.getElementById("modal-photo-after").src = aUrl;
+  document.getElementById("trust-loop-modal").style.display = "flex";
+}
+
+async function handleTrustLoop(action) {
+  if (!currentModalId) return;
+  let reason = "";
+  if (action === "dispute") {
+    reason = prompt(sunwaiGetLang() === "hi" ? "क्या अभी बाकी है?" : "What still needs attention?", "Incomplete repair");
+    if (!reason) return;
+  }
+  closeTrustLoopModal();
+  try {
+    await sunwaiVerifyTrustLoopAsync(currentModalId, action, reason);
+    sunwaiToast(action === "confirm" ? sunwaiT("status_verified") : sunwaiT("btn_reopen_issue"), "success");
+    loadHomeData();
+  } catch (err) { sunwaiToast(err.message, "error"); }
+}
+
+function renderHeroFeed(items) {
+  const el = document.getElementById("hero-reports-list");
+  if (!items || !items.length) {
+    el.innerHTML = `<div style="padding:28px 0; color:var(--slate-muted); font-size:0.9rem;">${sunwaiEscapeHtml(sunwaiT("ledger_empty_title"))}</div>`;
+    return;
+  }
+  el.innerHTML = items.map(c => {
+    const needsSignOff = c.status === "resolved" && !c.verified;
+    return `
+      <div class="ledger-row" data-ticket-id="${sunwaiEscapeHtml(c.id)}">
+        <div class="ledger-row-top">
+          <span class="ledger-row-id">#${sunwaiEscapeHtml(c.id)}</span>
+          ${sunwaiStatusBadge(c.status, sunwaiIsSlaBreached(c), c.verified)}
+        </div>
+        <div class="ledger-row-title">${sunwaiEscapeHtml(c.title)}</div>
+        <div class="ledger-row-meta">${sunwaiEscapeHtml(sunwaiCategoryLabel(c.category))} · ${sunwaiEscapeHtml(c.wardName || sunwaiWardById(c.ward).name)}${needsSignOff ? ` · <strong style="color:var(--teal);">${sunwaiEscapeHtml(sunwaiT("ledger_click_verify"))}</strong>` : ""}</div>
+      </div>
+    `;
+  }).join("");
+  el.querySelectorAll("[data-ticket-id]").forEach(row => {
+    row.addEventListener("click", () => {
+      const id = row.getAttribute("data-ticket-id");
+      const ticket = heroFeed.find(x => x.id === id);
+      if (ticket && ticket.status === "resolved" && !ticket.verified) openTrustLoopModal(ticket);
+      else window.location.href = `track.html?search=${encodeURIComponent(id)}`;
+    });
+  });
+}
+
+function renderStatsAndChart(stats) {
+  if (!stats) return;
+  document.getElementById("hero-verified").textContent = stats.verifiedResolutions.toLocaleString();
+  document.getElementById("hero-avg-days").textContent = `${stats.avgResolutionDays.toFixed(1)} ${sunwaiT("stat_days_unit")}`;
+  document.getElementById("hero-breaches").textContent = String(stats.slaBreachesOpen);
+
+  document.getElementById("homepage-chart-bars").innerHTML = stats.wardLeaderboard.map((w, i) => {
+    const cls = w.score >= 70 ? "high" : w.score >= 50 ? "mid" : "low";
+    const shortName = String(w.wardName).split(",")[0].trim();
+    return `
+      <div class="chart-bar-col">
+        <span class="chart-bar-value">${sunwaiEscapeHtml(w.score)}</span>
+        <div class="chart-bar ${cls}" style="height:${Math.max(14, (w.score / 100) * 175)}px; animation-delay:${i * 65}ms;" title="${sunwaiEscapeHtml(w.wardName)}: ${sunwaiEscapeHtml(w.score)}"></div>
+        <span class="chart-bar-label">${sunwaiEscapeHtml(shortName)}</span>
+      </div>`;
+  }).join("");
+}
+
+function updateFlowStage(idx) {
+  activeStage = idx;
+  const n = idx + 1;
+  document.querySelectorAll(".flow-step-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  document.getElementById("flow-stage-heading").textContent = sunwaiT(`step_${n}_h`);
+  document.getElementById("flow-stage-copy").textContent = sunwaiT(`step_${n}_p`);
+  const cta = document.getElementById("flow-stage-cta");
+  cta.textContent = sunwaiT(`step_${n}_cta`);
+  cta.href = ["report.html", "track.html", "track.html", "track.html"][idx];
+}
+
+async function loadHomeData() {
+  try {
+    const [statsRes, pageRes] = await Promise.all([
+      sunwaiFetch("/api/stats"),
+      sunwaiFetchComplaintsPage({ page: 1, limit: 3 }),
+    ]);
+    if (statsRes.ok) {
+      latestStats = (await statsRes.json()).stats;
+      renderStatsAndChart(latestStats);
+    }
+    heroFeed = pageRes.data.complaints || [];
+    renderHeroFeed(heroFeed);
+  } catch {
+    renderHeroFeed([]);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  populateHomeNewsWards();
+  loadHomeData();
+  loadHomeNews();
+  updateFlowStage(0);
+  document.getElementById("home-news-ward")?.addEventListener("change", loadHomeNews);
+  document.querySelectorAll("#home-news-tabs .news-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#home-news-tabs .news-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      homeNewsCat = btn.getAttribute("data-cat") || "";
+      loadHomeNews();
+    });
+  });
+  document.querySelectorAll(".flow-step-btn").forEach(btn => {
+    btn.addEventListener("click", () => updateFlowStage(Number(btn.getAttribute("data-stage"))));
+  });
+});
+
+// Live re-render ALL dynamic text on EN <-> हिंदी toggle!
+document.addEventListener("sunwai:langchange", () => {
+  populateHomeNewsWards();
+  renderStatsAndChart(latestStats);
+  renderHeroFeed(heroFeed);
+  loadHomeNews();
+  updateFlowStage(activeStage);
+});
+</script>
+</body>
+</html>

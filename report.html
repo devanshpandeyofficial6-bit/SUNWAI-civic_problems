@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report an Issue, Sunwai</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=7.7">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button">☾ Dark</button>
+      <div class="lang-toggle"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिंदी</button></div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="report.html" class="current" data-i18n="nav_report">Report</a>
+      <a href="track.html" data-i18n="nav_track">Public Ledger</a>
+      <a href="news.html" data-i18n="nav_news">Civic News</a>
+      <a href="login.html" data-i18n="nav_login">Staff Sign In</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <section style="padding:48px 0 64px;">
+    <div class="container">
+      <div style="text-align:center; max-width:580px; margin:0 auto 30px;">
+        <div class="kicker" style="justify-content:center;"><span data-i18n="report_kicker">Citizen Filing Desk</span></div>
+        <h1 style="font-size:2.2rem; margin-bottom:8px;" data-i18n="report_title">File a civic grievance</h1>
+        <p style="color:var(--slate-muted); margin:0;" data-i18n="report_lede">No account required. Share a photo, pin the spot on the map, and keep the ticket ID to follow every update.</p>
+      </div>
+
+      <form class="form-shell" id="report-form">
+        <div id="success-panel" style="display:none; text-align:center; padding:18px 0;">
+          <span class="badge badge-teal" style="margin-bottom:10px;" data-i18n="success_badge">Filed</span>
+          <h2 style="color:var(--teal);" data-i18n="success_title">Your grievance is on the public record</h2>
+          <p><span data-i18n="success_id_lbl">Tracking ID:</span> <strong id="new-id" style="font-size:1.25rem; color:var(--burgundy);"></strong></p>
+          <div id="success-details" style="background:var(--bg); border:1px solid var(--rule); padding:16px; margin:18px 0; text-align:left; font-size:0.9rem;"></div>
+          <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <a id="track-link" href="track.html" class="btn btn-primary" data-i18n="success_track_btn">Follow this report</a>
+            <button type="button" class="btn btn-secondary" onclick="window.location.reload()" data-i18n="success_another_btn">File another issue</button>
+          </div>
+        </div>
+
+        <div id="form-fields">
+          <div class="form-row">
+            <label data-i18n="lbl_photo">1. Photograph of the issue</label>
+            <div class="file-drop" id="file-drop" role="button" tabindex="0">
+              <img id="photo-preview" style="display:none;" alt="Issue preview">
+              <div id="photo-placeholder">
+                <strong style="color:var(--slate-strong); display:block; margin-bottom:2px;" data-i18n="photo_drop_t">Select or capture a photograph</strong>
+                <span style="font-size:0.82rem; color:var(--slate-muted);" data-i18n="photo_drop_s">Automatically resized for fast mobile upload</span>
+              </div>
+            </div>
+            <input type="file" id="photo-input" accept="image/*" style="display:none;">
+            <div id="webp-stats" style="margin-top:8px; display:none;"></div>
+            <div id="ai-badge-row" style="margin-top:10px; display:none;">
+              <div class="ai-breakdown-card" id="ai-breakdown-card" aria-live="polite">
+                <div class="ai-breakdown-head">
+                  <span class="ai-breakdown-title" data-i18n="ai_breakdown_title">Suggested Category Breakdown</span>
+                  <span class="ai-breakdown-top"><strong id="ai-category-text">Pothole</strong> · <span id="ai-confidence-pct">0%</span></span>
+                </div>
+                <div class="ai-bar-list" id="ai-bar-list"></div>
+                <p class="ai-breakdown-note" id="ai-breakdown-note" data-i18n="ai_breakdown_note">Click any bar to change the category.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row report-step-divider">
+            <div class="desc-head-row">
+              <label for="desc" data-i18n="lbl_desc">2. Brief description</label>
+              <div class="letter-scan-actions">
+                <select id="letter-lang" class="letter-lang-select" aria-label="Letter language">
+                  <option value="eng+hin" data-i18n="letter_lang_auto">Auto (HI + EN)</option>
+                  <option value="eng">English</option>
+                  <option value="hin">हिंदी (Hindi)</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-scan-letter" data-i18n="letter_scan_btn">Scan Handwritten Letter</button>
+              </div>
+            </div>
+            <input type="file" id="letter-input" accept="image/*" style="display:none;">
+
+            <!-- Studio-grade Letter Reader Card -->
+            <div id="letter-scan-panel" class="letter-reader-card" style="display:none;" aria-live="polite">
+              <div class="lr-header">
+                <div class="lr-header-left">
+                  <span class="lr-title" data-i18n="lr_title">Letter Reader</span>
+                  <span id="letter-clarity-badge" class="lr-pill" style="display:none;"></span>
+                  <span id="letter-lang-badge" class="lr-pill" style="display:none;"></span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-letter" style="padding:3px 9px; font-size:0.74rem;" aria-label="Close Letter Reader">×</button>
+              </div>
+              <div class="lr-body">
+                <div class="lr-progress-wrap" id="lr-progress-wrap">
+                  <div class="lr-status-line" id="letter-status-text" data-i18n="letter_reading">Reading your letter…</div>
+                  <div class="letter-progress-track">
+                    <div class="letter-progress-fill" id="letter-progress-fill"></div>
+                  </div>
+                </div>
+                <div class="lr-warn-box" id="lr-warn-box" style="display:none;">
+                  <strong id="lr-warn-title" data-i18n="lr_warn_title_local">Please review the text</strong>
+                  <span id="lr-warn-desc" data-i18n="lr_warn_desc">Some handwriting was hard to read clearly, so we kept your description unchanged. Edit the text below and click Re-translate.</span>
+                </div>
+                <div class="lr-split" id="lr-split" style="display:none;">
+                  <div class="lr-preview-col">
+                    <img id="letter-thumb" class="lr-preview-img" alt="Uploaded handwritten letter">
+                    <div class="lr-view-toggle">
+                      <button type="button" id="lr-view-orig" class="active" data-i18n="lr_orig">Original</button>
+                      <button type="button" id="lr-view-enh" data-i18n="lr_enh">Enhanced</button>
+                    </div>
+                  </div>
+                  <div class="lr-transcript-col">
+                    <label for="letter-original-input">
+                      <span data-i18n="letter_original_lbl">Original detected text (editable)</span>
+                    </label>
+                    <textarea id="letter-original-input" class="lr-transcript-input" data-i18n-placeholder="lr_ph" placeholder="Review or fix any misread words, then click Re-translate…"></textarea>
+                    <div class="lr-actions">
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-retranslate" data-i18n="letter_retranslate_btn">Re-translate to English</button>
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-rescan" data-i18n="letter_rescan_btn">Scan Another</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <textarea id="desc" maxlength="1000" data-i18n-placeholder="desc_ph" placeholder="Describe what happened and any nearby landmark…"></textarea>
+          </div>
+
+          <div class="form-row report-step-divider">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+              <label style="margin:0;" data-i18n="lbl_location">3. Exact location</label>
+              <button type="button" class="btn btn-secondary btn-sm" id="capture-location" data-i18n="btn_use_gps">Use my location</button>
+            </div>
+            <div style="font-size:0.82rem; color:var(--slate-muted); margin-bottom:8px;">
+              <span data-i18n="lbl_pin">Selected pin:</span> <strong id="lat-lng" style="color:var(--slate-strong);">26.8568, 81.0118</strong> · <span data-i18n="lbl_pin_hint">Drag the marker to fine-tune the spot.</span>
+            </div>
+            <div id="mini-map"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+            <div class="form-row">
+              <label for="ward-select" data-i18n="lbl_ward">Municipal ward</label>
+              <select id="ward-select"></select>
+            </div>
+            <div class="form-row">
+              <label for="category-select" data-i18n="lbl_category">Issue category</label>
+              <select id="category-select"></select>
+            </div>
+          </div>
+
+          <div id="dup-alert-box" class="dup-alert" style="display:none;">
+            <strong style="color:var(--champagne-deep);" data-i18n="dup_title">Similar issue already reported nearby</strong>
+            <p id="dup-alert-text" style="font-size:0.86rem; margin:4px 0 10px;"></p>
+            <button type="button" class="btn btn-champagne btn-sm" id="btn-upvote-dup">
+              <span data-i18n="dup_upvote_btn">Upvote existing report</span> (<span id="dup-ticket-id"></span>)
+            </button>
+          </div>
+
+          <div style="margin-top:24px;">
+            <button type="submit" class="btn btn-primary btn-block" style="padding:13px;" id="submit-btn" data-i18n="btn_submit_report">Submit Grievance</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/data.js?v=7.7"></script>
+<script src="js/i18n.js?v=7.7"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=7.7"></script>
+<script>
+let currentLat = 26.8568, currentLng = 81.0118, miniMap = null, marker = null, compressedPhotoDataUrl = null, activeDuplicates = [], openCache = [], lastFileName = "", lastBreakdown = null;
+const idempotencyKey = sunwaiIdempotencyKey();
+
+function initMap() {
+  miniMap = L.map("mini-map", { zoomControl: false }).setView([currentLat, currentLng], 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(miniMap);
+  marker = L.marker([currentLat, currentLng], { draggable: true }).addTo(miniMap);
+  marker.on("dragend", () => {
+    const pos = marker.getLatLng();
+    currentLat = pos.lat; currentLng = pos.lng;
+    updateLocationDisplay(); checkDuplicates();
+  });
+}
+
+function updateLocationDisplay() {
+  document.getElementById("lat-lng").textContent = `${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
+  document.getElementById("ward-select").value = sunwaiReverseGeocode(currentLat, currentLng).id;
+}
+
+function populateDropdowns() {
+  const prevW = document.getElementById("ward-select").value;
+  const prevC = document.getElementById("category-select").value;
+  document.getElementById("ward-select").innerHTML = SUNWAI_WARDS.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+  document.getElementById("category-select").innerHTML = SUNWAI_CATEGORIES.map(c => `<option value="${sunwaiEscapeHtml(c.id)}">${sunwaiEscapeHtml(sunwaiCategoryLabel(c.id))} (${c.slaDays}d)</option>`).join("");
+  if (prevW) document.getElementById("ward-select").value = prevW;
+  if (prevC) document.getElementById("category-select").value = prevC;
+}
+
+function renderBreakdown(result) {
+  if (!result) return;
+  lastBreakdown = result;
+  const row = document.getElementById("ai-badge-row");
+  const listEl = document.getElementById("ai-bar-list");
+  const selectedCat = document.getElementById("category-select").value || result.category;
+  const items = Array.isArray(result.breakdown) && result.breakdown.length
+    ? result.breakdown
+    : [{ category: result.category, percent: Math.round(Number(result.confidence) || 90) }];
+
+  const top = items[0];
+  document.getElementById("ai-category-text").textContent = sunwaiCategoryLabel(top.category);
+  document.getElementById("ai-confidence-pct").textContent = `${Math.round(Number(top.percent) || 0)}%`;
+  const noteEl = document.getElementById("ai-breakdown-note");
+  if (noteEl) {
+    noteEl.textContent = result.source === "vision_api"
+      ? sunwaiT("ai_breakdown_vision")
+      : sunwaiT("ai_breakdown_note");
+  }
+
+  listEl.innerHTML = items.map((item, idx) => {
+    const pct = Math.max(0, Math.min(100, Math.round(Number(item.percent) || 0)));
+    const isTop = idx === 0;
+    const isSel = item.category === selectedCat;
+    return `
+      <button type="button" class="ai-bar-row ${isTop ? "is-top" : ""} ${isSel ? "is-selected" : ""}" data-cat="${sunwaiEscapeHtml(item.category)}" title="${sunwaiEscapeHtml(sunwaiCategoryLabel(item.category))}: ${pct}%">
+        <span class="ai-bar-label">${sunwaiEscapeHtml(sunwaiCategoryLabel(item.category))}</span>
+        <span class="ai-bar-track"><span class="ai-bar-fill" style="width:${pct}%"></span></span>
+        <span class="ai-bar-pct">${pct}%</span>
+      </button>
+    `;
+  }).join("");
+
+  listEl.querySelectorAll(".ai-bar-row").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("category-select").value = btn.getAttribute("data-cat");
+      renderBreakdown(lastBreakdown);
+      checkDuplicates();
+    });
+  });
+
+  row.style.display = "block";
+}
+
+async function runAiTriage(text) {
+  const combined = `${lastFileName} ${text || ""}`.trim();
+  const result = await sunwaiClassifyAsync(combined);
+  document.getElementById("category-select").value = result.category;
+  renderBreakdown(result);
+  checkDuplicates();
+}
+
+const debouncedTriage = sunwaiDebounce(val => { if (val.length >= 4) runAiTriage(val); }, 320);
+
+function checkDuplicates() {
+  const category = document.getElementById("category-select").value;
+  activeDuplicates = sunwaiFindLocalDuplicates(openCache, currentLat, currentLng, category);
+  const box = document.getElementById("dup-alert-box");
+  if (activeDuplicates.length) {
+    document.getElementById("dup-ticket-id").textContent = activeDuplicates[0].id;
+    document.getElementById("dup-alert-text").textContent = `${activeDuplicates.length} · ${sunwaiCategoryLabel(category)}`;
+    box.style.display = "block";
+  } else { box.style.display = "none"; }
+}
+
+document.getElementById("btn-upvote-dup").addEventListener("click", async () => {
+  if (!activeDuplicates.length) return;
+  try { await sunwaiUpvoteAsync(activeDuplicates[0].id); window.location.href = `track.html?search=${encodeURIComponent(activeDuplicates[0].id)}`; }
+  catch (err) { sunwaiToast(err.message, "error"); }
+});
+
+const fileDrop = document.getElementById("file-drop"), fileInput = document.getElementById("photo-input");
+fileDrop.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const result = await sunwaiConvertToWebP(file, { maxDim: 1280, quality: 0.8 });
+    compressedPhotoDataUrl = result.dataUrl;
+    const preview = document.getElementById("photo-preview");
+    preview.src = result.dataUrl; preview.style.display = "block";
+    document.getElementById("photo-placeholder").style.display = "none";
+    const statsEl = document.getElementById("webp-stats");
+    statsEl.style.display = "block";
+    statsEl.innerHTML = `<span class="webp-pill">${sunwaiEscapeHtml(sunwaiT("photo_ready"))}</span>`;
+    lastFileName = file.name || "";
+    runAiTriage(document.getElementById("desc").value);
+  } catch (err) { sunwaiToast(err.message, "error"); }
+});
+
+document.getElementById("desc").addEventListener("input", e => debouncedTriage(e.target.value));
+
+// Drag & drop hover polish on issue photograph dropzone
+["dragenter", "dragover"].forEach(ev => fileDrop.addEventListener(ev, e => { e.preventDefault(); fileDrop.classList.add("is-dragover"); }));
+["dragleave", "drop"].forEach(ev => fileDrop.addEventListener(ev, e => { e.preventDefault(); fileDrop.classList.remove("is-dragover"); }));
+fileDrop.addEventListener("drop", e => {
+  const f = e.dataTransfer?.files?.[0];
+  if (f && f.type.startsWith("image/")) {
+    const dt = new DataTransfer(); dt.items.add(f); fileInput.files = dt.files;
+    fileInput.dispatchEvent(new Event("change"));
+  }
+});
+
+// =========================================================
+// Refined Letter Reader: Adaptive Illumination OCR + Auto
+// Translation (Gemini Vision -> Google GTX -> MyMemory)
+// =========================================================
+let tesseractLoadPromise = null;
+let lastLetterRaw = "", lastLetterEnh = "", ocrVisionEnabled = false, ocrNeuralEnabled = false, ocrEngineName = "local_tesseract";
+
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!tesseractLoadPromise) {
+    tesseractLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js";
+      s.onload = () => resolve(window.Tesseract);
+      s.onerror = () => reject(new Error("Could not load OCR engine. Check internet connection."));
+      document.head.appendChild(s);
+    });
+  }
+  return tesseractLoadPromise;
+}
+
+// Integral-image adaptive local illumination removal: strips phone camera shadows
+// while preserving thin Devanagari matras and cursive pen strokes cleanly!
+function preprocessLetterImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Failed to read letter file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        // Normalize resolution between 1200px and 1800px wide for crisp OCR matras
+        const longest = Math.max(img.width, img.height);
+        const target = longest < 1100 ? 1500 : Math.min(1800, longest);
+        const scale = target / Math.max(1, longest);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const gray = new Float32Array(w * h);
+        for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+          gray[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+        }
+
+        // Build integral image for O(1) local mean shadow removal
+        const iw = w + 1;
+        const integral = new Float64Array(iw * (h + 1));
+        for (let y = 0; y < h; y++) {
+          let rowSum = 0;
+          for (let x = 0; x < w; x++) {
+            rowSum += gray[y * w + x];
+            integral[(y + 1) * iw + (x + 1)] = integral[y * iw + (x + 1)] + rowSum;
+          }
+        }
+        const r = Math.max(12, Math.round(Math.min(w, h) / 36));
+        // Build smoothed grayscale output (avoids shattering thin ballpoint pen strokes!)
+        const outGray = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+          for (let x = 0; x < w; x++) {
+            const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+            const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+            const sum = integral[(y1 + 1) * iw + (x1 + 1)]
+                      - integral[y0 * iw + (x1 + 1)]
+                      - integral[(y1 + 1) * iw + x0]
+                      + integral[y0 * iw + x0];
+            const localMean = sum / area;
+            const g = gray[y * w + x];
+            // Normalize uneven shadows cleanly while keeping smooth anti-aliased pen strokes
+            const norm = Math.max(0, Math.min(255, (g / Math.max(1, localMean)) * 240));
+            outGray[y * w + x] = norm > 205 ? 255 : Math.max(0, Math.round((norm - 110) * 2.4));
+          }
+        }
+        // Gentle 3x3 minimum-dilation pass thickens faint ballpoint loops by ~0.5px
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            const cur = outGray[idx];
+            const minN = Math.min(cur, outGray[idx - 1], outGray[idx + 1], outGray[idx - w], outGray[idx + w]);
+            const v = Math.round(cur * 0.45 + minN * 0.55);
+            const p = idx * 4;
+            d[p] = d[p + 1] = d[p + 2] = v;
+            d[p + 3] = 255;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        resolve({ rawDataUrl: reader.result, ocrDataUrl: c.toDataURL("image/png") });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function cleanOcrText(rawData) {
+  const words = Array.isArray(rawData?.words) ? rawData.words : [];
+  if (words.length) {
+    const kept = [];
+    let confSum = 0, confCnt = 0;
+    for (const w of words) {
+      const txt = String(w.text || "").trim();
+      if (!txt) continue;
+      const conf = Number(w.confidence) || 0;
+      // Strip isolated low-confidence punctuation/symbol noise tokens
+      if (txt.length === 1 && !/[a-zA-Z0-9\u0900-\u097F]/.test(txt) && conf < 60) continue;
+      if (conf < 28 && txt.length <= 2) continue;
+      kept.push(txt);
+      confSum += conf;
+      confCnt += 1;
+    }
+    const text = kept.join(" ").replace(/\s+([,.;:!?])/g, "$1").trim();
+    return {
+      text: text || String(rawData?.text || "").replace(/\s+/g, " ").trim(),
+      confidence: confCnt ? Math.round(confSum / confCnt) : Math.round(Number(rawData?.confidence) || 0),
+    };
+  }
+  return {
+    text: String(rawData?.text || "").replace(/\s+/g, " ").trim(),
+    confidence: Math.round(Number(rawData?.confidence) || 0),
+  };
+}
+
+const letterInput = document.getElementById("letter-input");
+const scanBtn = document.getElementById("btn-scan-letter");
+const scanPanel = document.getElementById("letter-scan-panel");
+const scanThumb = document.getElementById("letter-thumb");
+const scanStatus = document.getElementById("letter-status-text");
+const scanClarityBadge = document.getElementById("letter-clarity-badge");
+const scanBadge = document.getElementById("letter-lang-badge");
+const scanFill = document.getElementById("letter-progress-fill");
+const lrWarnBox = document.getElementById("lr-warn-box");
+const lrWarnTitle = document.getElementById("lr-warn-title");
+const lrProgressWrap = document.getElementById("lr-progress-wrap");
+const lrSplit = document.getElementById("lr-split");
+const lrOrigInput = document.getElementById("letter-original-input");
+const btnViewOrig = document.getElementById("lr-view-orig");
+const btnViewEnh = document.getElementById("lr-view-enh");
+
+async function loadOcrStatus() {
+  try {
+    const r = await sunwaiFetch("/api/ocr/status");
+    if (!r.ok) return;
+    const d = await r.json();
+    ocrVisionEnabled = Boolean(d.visionEnabled);
+    ocrNeuralEnabled = Boolean(d.localNeuralEnabled);
+    ocrEngineName = d.engine || "local_tesseract";
+  } catch {}
+}
+
+async function translateAndFill(rawText, sourceLang = "auto") {
+  const clean = String(rawText || "").trim();
+  if (!clean) return;
+  const trRes = await sunwaiFetch("/api/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: clean, sourceLang }),
+  }, 8500);
+  let detectedLang = /[\u0900-\u097F]/.test(clean) ? "hi" : "en";
+  let englishText = clean;
+  if (trRes.ok) {
+    const tr = await trRes.json();
+    detectedLang = tr.detectedLang || detectedLang;
+    englishText = tr.englishText || clean;
+  }
+  document.getElementById("desc").value = englishText.slice(0, 1000);
+  scanBadge.style.display = "inline-flex";
+  scanBadge.textContent = detectedLang === "hi" ? "हिंदी → EN" : detectedLang === "mixed" ? "HI+EN → EN" : "English";
+  await runAiTriage(englishText);
+}
+
+scanBtn.addEventListener("click", () => letterInput.click());
+document.getElementById("btn-rescan").addEventListener("click", () => letterInput.click());
+document.getElementById("btn-clear-letter").addEventListener("click", () => {
+  scanPanel.style.display = "none";
+  letterInput.value = "";
+});
+btnViewOrig.addEventListener("click", () => {
+  if (lastLetterRaw) scanThumb.src = lastLetterRaw;
+  btnViewOrig.classList.add("active"); btnViewEnh.classList.remove("active");
+});
+btnViewEnh.addEventListener("click", () => {
+  if (lastLetterEnh) scanThumb.src = lastLetterEnh;
+  btnViewEnh.classList.add("active"); btnViewOrig.classList.remove("active");
+});
+document.getElementById("btn-retranslate").addEventListener("click", async () => {
+  const edited = lrOrigInput.value.trim();
+  if (!edited) return;
+  const btn = document.getElementById("btn-retranslate");
+  btn.disabled = true;
+  lrProgressWrap.style.display = "block";
+  scanStatus.textContent = sunwaiT("letter_translating");
+  scanFill.style.width = "70%";
+  try {
+    lrWarnBox.style.display = "none";
+    await translateAndFill(edited, "auto");
+    scanFill.style.width = "100%";
+    scanStatus.textContent = sunwaiT("letter_done");
+    sunwaiToast(sunwaiT("letter_done"), "success");
+  } catch (err) {
+    sunwaiToast(err.message || sunwaiT("lr_retranslate_fail"), "error");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+letterInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const langChoice = document.getElementById("letter-lang").value || "eng+hin";
+  scanPanel.style.display = "block";
+  lrWarnBox.style.display = "none";
+  lrProgressWrap.style.display = "block";
+  lrSplit.style.display = "none";
+  scanBadge.style.display = "none";
+  scanClarityBadge.style.display = "none";
+  scanFill.style.width = "12%";
+  scanStatus.textContent = sunwaiT("letter_reading");
+  scanBtn.disabled = true;
+
+  try {
+    const { rawDataUrl, ocrDataUrl } = await preprocessLetterImage(file);
+    lastLetterRaw = rawDataUrl;
+    lastLetterEnh = ocrDataUrl;
+    scanThumb.src = ocrDataUrl;
+    btnViewEnh.classList.add("active");
+    btnViewOrig.classList.remove("active");
+    scanFill.style.width = "24%";
+
+    let usedServerVision = false;
+    let detectedLang = "en";
+    let originalText = "";
+    let englishText = "";
+    let clarity = 0;
+
+    // 1. Call server OCR first (Gemini Vision if key set, else local TrOCR cursive AI + EasyOCR Devanagari)
+    scanFill.style.width = "42%";
+    scanStatus.textContent = ocrVisionEnabled
+      ? sunwaiT("lr_reading_vision")
+      : sunwaiT("lr_reading_neural");
+    try {
+      const apiRes = await sunwaiFetch("/api/ocr/letter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageDataUrl: rawDataUrl, lang: langChoice }),
+      }, 150000);
+      if (apiRes.ok) {
+        const payload = await apiRes.json();
+        if (payload.mode === "gemini_vision" || payload.mode === "trocr" || payload.mode === "easyocr") {
+          usedServerVision = true;
+          detectedLang = payload.detectedLang || "en";
+          originalText = payload.originalText || "";
+          englishText = payload.englishText || payload.originalText || "";
+          clarity = payload.mode === "gemini_vision" ? 96 : Math.round(Number(payload.confidence) || 0);
+          scanFill.style.width = "95%";
+          if (!originalText) {
+            scanStatus.textContent = sunwaiT("letter_empty_err");
+            scanFill.style.width = "0%";
+            lrSplit.style.display = "grid";
+            lrOrigInput.value = "";
+            sunwaiToast(sunwaiT("letter_empty_err"), "error");
+            return;
+          }
+        }
+      }
+    } catch {}
+
+    // 2. Upgraded local adaptive-threshold Tesseract.js OCR + multi-provider /api/translate
+    if (!usedServerVision) {
+      const Tesseract = await loadTesseract();
+      const worker = await Tesseract.createWorker(langChoice, 1, {
+        logger: m => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            scanFill.style.width = `${Math.round(25 + m.progress * 55)}%`;
+          }
+        },
+      });
+      let cleaned;
+      try {
+        await worker.setParameters({
+          tessedit_pageseg_mode: "6",
+          preserve_interword_spaces: "1",
+          user_defined_dpi: "300",
+        });
+        const ocrRes = await worker.recognize(ocrDataUrl);
+        cleaned = cleanOcrText(ocrRes?.data);
+      } finally {
+        await worker.terminate();
+      }
+
+      // Strip stray Devanagari danda "|" artifacts when running mixed OCR on English cursive
+      originalText = cleaned.text.replace(/(?:\s*\|\s*){2,}/g, " ").replace(/^[|\s]+|[|\s]+$/g, "").trim();
+      clarity = cleaned.confidence;
+      if (!originalText) {
+        scanStatus.textContent = sunwaiT("letter_empty_err");
+        scanFill.style.width = "0%";
+        lrSplit.style.display = "grid";
+        lrOrigInput.value = "";
+        lrWarnBox.style.display = "block";
+        lrWarnTitle.textContent = sunwaiT("lr_warn_title_empty");
+        sunwaiToast(sunwaiT("letter_empty_err"), "error");
+        return;
+      }
+
+      // Guardrail: DO NOT silently overwrite #desc with garbled low-confidence handwriting noise!
+      if (clarity < 60) {
+        lrOrigInput.value = originalText;
+        lrSplit.style.display = "grid";
+        lrWarnBox.style.display = "block";
+        lrWarnTitle.textContent = `${sunwaiT("lr_warn_title_local")} (${clarity}%)`;
+        scanClarityBadge.style.display = "inline-flex";
+        scanClarityBadge.textContent = `${clarity}${sunwaiT("lr_clarity_suffix")}`;
+        scanClarityBadge.classList.add("warn");
+        scanFill.style.width = "100%";
+        scanStatus.textContent = sunwaiT("lr_review_prompt");
+        sunwaiToast(sunwaiT("lr_low_toast"), "info");
+        return;
+      }
+
+      lrWarnBox.style.display = "none";
+      scanFill.style.width = "84%";
+      scanStatus.textContent = sunwaiT("letter_translating");
+      const forceLang = langChoice === "hin" ? "hi" : langChoice === "eng" ? "en" : "auto";
+      await translateAndFill(originalText, forceLang);
+      englishText = document.getElementById("desc").value;
+    } else {
+      document.getElementById("desc").value = englishText.slice(0, 1000);
+      scanBadge.style.display = "inline-flex";
+      scanBadge.textContent = detectedLang === "hi" ? "हिंदी → EN" : detectedLang === "mixed" ? "HI+EN → EN" : "English";
+      await runAiTriage(englishText);
+    }
+
+    lrOrigInput.value = originalText;
+    lrSplit.style.display = "grid";
+    scanClarityBadge.style.display = "inline-flex";
+    scanClarityBadge.textContent = `${clarity}${sunwaiT("lr_clarity_suffix")}`;
+    scanClarityBadge.classList.toggle("warn", clarity < 65);
+    scanFill.style.width = "100%";
+    scanStatus.textContent = sunwaiT("letter_done");
+    sunwaiToast(sunwaiT("letter_done"), "success");
+  } catch (err) {
+    scanStatus.textContent = err.message || sunwaiT("lr_scan_fail");
+    scanFill.style.width = "0%";
+    sunwaiToast(err.message || sunwaiT("lr_scan_fail"), "error");
+  } finally {
+    scanBtn.disabled = false;
+  }
+});
+document.getElementById("category-select").addEventListener("change", () => {
+  if (lastBreakdown) renderBreakdown(lastBreakdown);
+  checkDuplicates();
+});
+document.getElementById("ward-select").addEventListener("change", e => {
+  const w = sunwaiWardById(e.target.value);
+  currentLat = w.lat; currentLng = w.lng;
+  marker.setLatLng([w.lat, w.lng]); miniMap.panTo([w.lat, w.lng]);
+  document.getElementById("lat-lng").textContent = `${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
+  checkDuplicates();
+});
+document.getElementById("capture-location").addEventListener("click", () => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos => {
+    currentLat = pos.coords.latitude; currentLng = pos.coords.longitude;
+    marker.setLatLng([currentLat, currentLng]); miniMap.panTo([currentLat, currentLng]);
+    updateLocationDisplay(); checkDuplicates();
+  }, () => sunwaiToast("Drag marker to adjust location.", "info"));
+});
+
+document.getElementById("report-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = true; btn.textContent = sunwaiT("submitting");
+  try {
+    const desc = document.getElementById("desc").value.trim();
+    const ward = document.getElementById("ward-select").value;
+    const category = document.getElementById("category-select").value;
+    const res = await sunwaiAddComplaintAsync({
+      title: desc.slice(0, 60) || `${sunwaiCategoryById(category).label_en} near ${sunwaiWardById(ward).name}`,
+      description: desc, ward, category, lat: currentLat, lng: currentLng, photoDataUrl: compressedPhotoDataUrl,
+    }, idempotencyKey);
+    document.getElementById("form-fields").style.display = "none";
+    document.getElementById("success-panel").style.display = "block";
+    document.getElementById("new-id").textContent = res.complaint.id;
+    document.getElementById("track-link").href = `track.html?search=${encodeURIComponent(res.complaint.id)}`;
+    document.getElementById("success-details").innerHTML = `
+      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_ward"))}:</strong> ${sunwaiEscapeHtml(res.complaint.wardName)}</div>
+      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_category"))}:</strong> ${sunwaiEscapeHtml(sunwaiCategoryLabel(res.complaint.category))}</div>
+      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_target"))}</strong> ${sunwaiEscapeHtml(sunwaiFormatDate(res.complaint.slaDeadline))}</div>
+    `;
+  } catch (err) {
+    sunwaiToast(err.message, "error");
+    btn.disabled = false; btn.textContent = sunwaiT("btn_submit_report");
+  }
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
+  populateDropdowns(); initMap(); loadOcrStatus();
+  try { openCache = (await sunwaiFetchComplaintsPage({ page: 1, limit: 50 })).data.complaints || []; } catch {}
+});
+document.addEventListener("sunwai:langchange", () => {
+  populateDropdowns();
+  loadOcrStatus();
+  if (lastBreakdown) renderBreakdown(lastBreakdown);
+});
+</script>
+</body>
+</html>

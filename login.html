@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Sign In, Sunwai</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=4.7">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button">☾ Dark</button>
+      <div class="lang-toggle"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिंदी</button></div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<main id="main-content">
+  <section style="min-height:calc(100vh - 180px); display:flex; align-items:center; padding:56px 0;">
+    <div class="container">
+      <div class="form-shell" style="max-width:440px;">
+        <div class="kicker"><span data-i18n="login_kicker">Authorized Personnel</span></div>
+        <h1 style="font-size:1.9rem; margin-bottom:6px;" data-i18n="login_title">Staff sign in</h1>
+        <p style="color:var(--slate-muted); font-size:0.92rem; margin-bottom:24px;" data-i18n="login_sub">Access your ward dashboard or assigned field crew queue.</p>
+        <form id="login-form" autocomplete="on">
+          <div class="form-row">
+            <label for="username" data-i18n="lbl_username">Username</label>
+            <input type="text" id="username" name="username" autocomplete="username" data-i18n-placeholder="ph_username" placeholder="Enter username" required>
+          </div>
+          <div class="form-row">
+            <label for="password" data-i18n="lbl_password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" data-i18n-placeholder="ph_password" placeholder="Enter password" required>
+          </div>
+          <div id="login-error" role="alert" style="display:none; background:var(--burgundy-soft); color:var(--burgundy); border-left:3px solid var(--burgundy); padding:9px 12px; font-size:0.86rem; margin-bottom:14px;"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-btn" data-i18n="btn_signin">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js?v=7.7"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=4.7"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const existing = await sunwaiFetchMe();
+  if (existing) window.location.href = existing.role === "field_worker" ? "fieldworker.html" : "admin-dashboard.html";
+});
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("login-error"), btn = document.getElementById("login-btn");
+  errEl.style.display = "none"; btn.disabled = true; btn.textContent = sunwaiT("signing_in");
+  try {
+    const user = await sunwaiLogin(document.getElementById("username").value.trim(), document.getElementById("password").value);
+    window.location.href = user.role === "field_worker" ? "fieldworker.html" : "admin-dashboard.html";
+  } catch (err) {
+    errEl.textContent = err.message || "Invalid username or password."; errEl.style.display = "block";
+    btn.disabled = false; btn.textContent = sunwaiT("btn_signin");
+  }
+});
+</script>
+</body>
+</html>
