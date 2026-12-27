@@ -278,7 +278,7 @@ const MIME_TYPES = {
 const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg']);
 const PUBLIC_HTML_ALLOWLIST = new Set([
   'index.html', 'report.html', 'track.html', 'news.html', 'admin-dashboard.html',
-  'dispatch.html', 'fieldworker.html', 'login.html',
+  'ward-dashboard.html', 'dispatch.html', 'fieldworker.html', 'login.html',
 ]);
 const PUBLIC_DIR_PREFIXES = ['css/', 'js/', 'assets/'];
 const SAFE_UPLOAD_NAME = /^[a-zA-Z0-9_-]+\.(webp|png|jpg)$/;
