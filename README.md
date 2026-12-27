@@ -5,7 +5,7 @@
 - **Theme**: Smart Cities & Public Services
 - **Problem Statement**: Citizens need a simple tool to report civic issues with real-time status updates.
 - **Team Name**: **GIT BASH**
-- **Members**: Devansh Pandey & Lakshya Agnihotri
+- **Members**: Devansh Pandey
 - **College Name & Code**: Maharana Pratap Engineering College (046)
 
 ---
@@ -81,7 +81,6 @@ Open `http://localhost:8000`.
 
 ---
 
-## 👥 Authors
+## 👥 Author
 - **Devansh Pandey**
-- **Lakshya Agnihotri**
 - **Team GIT BASH** — Maharana Pratap Engineering College (046)

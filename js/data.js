@@ -154,13 +154,14 @@ async function sunwaiUpdateStatusAsync(id, status, { photoDataUrl = null, note =
   return payload.complaint;
 }
 
-async function sunwaiClassifyAsync(description) {
+async function sunwaiClassifyAsync(description, imageDataUrl = "") {
+  const hasImg = typeof imageDataUrl === "string" && imageDataUrl.startsWith("data:image/");
   try {
     const res = await sunwaiFetch("/api/ai/classify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ description }),
-    }, 3500);
+      body: JSON.stringify(hasImg ? { description, image: imageDataUrl } : { description }),
+    }, hasImg ? 60000 : 4000);
     if (res.ok) return await res.json();
   } catch {}
   return {
