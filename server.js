@@ -1506,6 +1506,45 @@ async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
   }
 
   // Commissioner-only Staff Credentials & Ward Management endpoints
+  async function geocodeWardCoords(wardInput = {}) {
+    const latNum = Number(wardInput.lat);
+    const lngNum = Number(wardInput.lng);
+    if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum >= 5 && latNum <= 38.5 && lngNum >= 67 && lngNum <= 98.5) {
+      return { lat: latNum, lng: lngNum };
+    }
+    const qParts = [wardInput.name, wardInput.city, wardInput.state, 'India']
+      .map(s => security.cleanText(String(s || ''), 60))
+      .filter(Boolean);
+    if (qParts.length < 2) return null;
+    const queries = [qParts.join(', ')];
+    if (wardInput.city) {
+      queries.push([wardInput.city, wardInput.state, 'India'].filter(Boolean).join(', '));
+    }
+    for (const q of queries) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3200);
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=1&q=${encodeURIComponent(q)}`;
+        const r = await fetch(url, {
+          headers: { 'User-Agent': 'SunwaiCivicPortal/2.0 (india-civic-reporting)', 'Accept-Language': 'en' },
+          signal: controller.signal,
+        });
+        if (!r.ok) continue;
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows[0]) {
+          const la = Number(rows[0].lat);
+          const ln = Number(rows[0].lon);
+          if (Number.isFinite(la) && Number.isFinite(ln) && la >= 5 && la <= 38.5 && ln >= 67 && ln <= 98.5) {
+            return { lat: la, lng: ln };
+          }
+        }
+      } catch {} finally {
+        clearTimeout(timer);
+      }
+    }
+    return null;
+  }
+
   if (pathname === '/api/admin/wards' && method === 'GET') {
     if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
     if (!security.hasRole(user, ['ward_admin'])) {
@@ -1522,10 +1561,12 @@ async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
     if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
     const body = await parseBody(req);
     try {
-      const ward = db.createWard(body);
+      const coords = await geocodeWardCoords(body);
+      const ward = db.createWard({ ...body, ...(coords || {}) });
       await cache.delPrefix('meta:');
       await cache.delPrefix('stats:');
-      logger.info('Ward created by commissioner', { actor: user.username, wardId: ward.id, wardName: ward.name });
+      await cache.delPrefix('hotspots:');
+      logger.info('Ward created by commissioner', { actor: user.username, wardId: ward.id, wardName: ward.name, city: ward.city });
       return sendJson(req, res, 201, { success: true, ward });
     } catch (err) {
       return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
@@ -1548,7 +1589,20 @@ async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
     if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
     const body = await parseBody(req);
     try {
-      const created = db.createUser(body);
+      let enrichedBody = body;
+      if (body && body.customWard && typeof body.customWard === 'object' && body.customWard.name) {
+        const coords = await geocodeWardCoords(body.customWard);
+        enrichedBody = {
+          ...body,
+          customWard: { ...body.customWard, ...(coords || {}) },
+        };
+      }
+      const created = db.createUser(enrichedBody);
+      if (enrichedBody !== body) {
+        await cache.delPrefix('meta:');
+        await cache.delPrefix('stats:');
+        await cache.delPrefix('hotspots:');
+      }
       logger.info('Staff account created by commissioner', {
         actor: user.username,
         newUsername: created.username,

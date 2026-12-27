@@ -60,7 +60,7 @@
     <!-- Row 1: Authoritative Split Hero Banner Card (Copy Left · Live Story Right) -->
     <section class="gov-card gov-hero-card" aria-label="Sunwai civic portal">
       <div class="gov-hero-copy">
-        <div class="kicker"><span class="live-dot"></span><span data-i18n="hero_edition">Public Service Ledger · Lucknow Wards</span></div>
+        <div class="kicker"><span class="live-dot"></span><span data-i18n="hero_edition">Public Service Ledger · All-India Wards</span></div>
         <h1 data-i18n="hero_title">Serving Citizens with Transparency and Trust</h1>
         <p data-i18n="hero_lede">Report civic issues once, attach proof and location, and track every step until citizens verify the repair.</p>
         <div class="gov-hero-actions">
@@ -342,8 +342,8 @@
   </div>
 </footer>
 
-<script src="js/data.js"></script>
-<script src="js/i18n.js?v=9.7"></script>
+<script src="js/data.js?v=2.0"></script>
+<script src="js/i18n.js?v=9.9"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=6.0"></script>
 <script>
@@ -678,7 +678,8 @@ async function loadHomeData() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  await sunwaiSyncLiveWards();
   populateHomeNewsWards();
   homeNewsLoc = readHomeNewsLoc();
   syncHomeLocUi();

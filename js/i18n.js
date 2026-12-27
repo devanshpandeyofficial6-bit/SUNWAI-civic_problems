@@ -26,7 +26,7 @@ const SUNWAI_DICT = {
     sign_out: "Sign out",
 
     // Home, Editorial Hero
-    hero_edition: "Public Service Ledger · Lucknow Wards",
+    hero_edition: "Public Service Ledger · All-India Wards",
     hero_title: "Serving Citizens with Transparency and Trust",
     hero_slogan: "Because you deserve an answer.",
     portal_services_h: "Public Services",
@@ -363,6 +363,12 @@ const SUNWAI_DICT = {
     team_role_comm: "Municipal Head",
     team_ward: "Assigned ward",
     team_ward_all: "All wards (City-wide)",
+    team_ward_custom_opt: "+ Create & assign a new ward (any city in India)…",
+    team_ward_city: "City / District",
+    team_ward_state: "State (optional)",
+    team_ward_code_opt: "Ward code (optional, auto-generated)",
+    team_ward_name_any: "Ward name or number",
+    admin_wards_head: "All-India Wards",
     team_password: "Temporary password",
     team_generate: "Generate",
     team_create_btn: "Create Account",
@@ -411,7 +417,7 @@ const SUNWAI_DICT = {
     sign_out: "लॉग आउट",
 
     // Home, Editorial Hero
-    hero_edition: "सार्वजनिक सेवा बहीखाता · लखनऊ वार्ड",
+    hero_edition: "सार्वजनिक सेवा बहीखाता · अखिल भारतीय वार्ड",
     hero_title: "पारदर्शिता और विश्वास के साथ नागरिक सेवा",
     hero_slogan: "क्योंकि आप एक स्पष्ट उत्तर के हकदार हैं।",
     portal_services_h: "सार्वजनिक सेवाएँ",
@@ -748,6 +754,12 @@ const SUNWAI_DICT = {
     team_role_comm: "नगर प्रमुख",
     team_ward: "निर्धारित वार्ड",
     team_ward_all: "सभी वार्ड (संपूर्ण क्षेत्र)",
+    team_ward_custom_opt: "+ नया वार्ड बनाएँ और चुनें (भारत का कोई भी शहर)…",
+    team_ward_city: "शहर / ज़िला",
+    team_ward_state: "राज्य (वैकल्पिक)",
+    team_ward_code_opt: "वार्ड कोड (वैकल्पिक, स्वतः बनेगा)",
+    team_ward_name_any: "वार्ड नाम या संख्या",
+    admin_wards_head: "अखिल भारतीय वार्ड",
     team_password: "अस्थायी पासवर्ड",
     team_generate: "बनाएँ",
     team_create_btn: "खाता बनाएँ",

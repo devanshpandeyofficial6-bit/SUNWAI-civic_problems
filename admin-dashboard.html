@@ -72,7 +72,7 @@
         </nav>
 
         <div class="ws-sidebar-foot">
-          <strong style="display:block; margin-bottom:3px;">Lucknow Wards</strong>
+          <strong style="display:block; margin-bottom:3px;" data-i18n="admin_wards_head">All-India Wards</strong>
           <span data-i18n="admin_sub">Overview across all participating wards</span>
         </div>
       </aside>
@@ -247,6 +247,26 @@
               <label for="u-ward" data-i18n="team_ward">Assigned ward</label>
               <select id="u-ward"></select>
             </div>
+            <div id="custom-ward-inline" class="team-add-ward-box" style="display:none; grid-column:1 / -1; margin-top:2px;">
+              <div class="team-form-grid">
+                <div class="form-row">
+                  <label for="u-cw-city" data-i18n="team_ward_city">City / District</label>
+                  <input type="text" id="u-cw-city" maxlength="48" placeholder="Kanpur, Mumbai, Delhi, Varanasi…" autocomplete="off">
+                </div>
+                <div class="form-row">
+                  <label for="u-cw-name" data-i18n="team_ward_name_any">Ward name or number</label>
+                  <input type="text" id="u-cw-name" maxlength="80" placeholder="Ward 74, Kidwai Nagar" autocomplete="off">
+                </div>
+                <div class="form-row">
+                  <label for="u-cw-state" data-i18n="team_ward_state">State (optional)</label>
+                  <input type="text" id="u-cw-state" maxlength="48" placeholder="Uttar Pradesh, Maharashtra…" autocomplete="off">
+                </div>
+                <div class="form-row">
+                  <label for="u-cw-id" data-i18n="team_ward_code_opt">Ward code (optional, auto-generated)</label>
+                  <input type="text" id="u-cw-id" maxlength="16" placeholder="Auto (e.g. KAN-W74)" autocomplete="off">
+                </div>
+              </div>
+            </div>
             <div class="form-row" style="grid-column:1 / -1;">
               <label for="u-password" data-i18n="team_password">Temporary password</label>
               <div class="team-pw-row">
@@ -267,16 +287,24 @@
         </div>
 
         <details class="team-add-ward-box">
-          <summary style="cursor:pointer; font-size:0.85rem; font-weight:700; color:var(--sky);" data-i18n="team_add_ward_sum">Add a new ward (other city or ward number)</summary>
+          <summary style="cursor:pointer; font-size:0.85rem; font-weight:700; color:var(--sky);" data-i18n="team_add_ward_sum">Add a new ward (any city or ward number in India)</summary>
           <form id="create-ward-form" style="margin-top:12px;">
             <div class="team-form-grid">
               <div class="form-row">
-                <label for="w-new-id" data-i18n="team_ward_id">Ward ID (e.g. W74)</label>
-                <input type="text" id="w-new-id" required maxlength="12" placeholder="W74" autocomplete="off">
+                <label for="w-new-city" data-i18n="team_ward_city">City / District</label>
+                <input type="text" id="w-new-city" required maxlength="48" placeholder="Kanpur, Mumbai, Bengaluru…" autocomplete="off">
               </div>
               <div class="form-row">
-                <label for="w-new-name" data-i18n="team_ward_name">Ward name (e.g. Ward 74, Kidwai Nagar)</label>
+                <label for="w-new-name" data-i18n="team_ward_name_any">Ward name or number</label>
                 <input type="text" id="w-new-name" required maxlength="80" placeholder="Ward 74, Kidwai Nagar" autocomplete="off">
+              </div>
+              <div class="form-row">
+                <label for="w-new-state" data-i18n="team_ward_state">State (optional)</label>
+                <input type="text" id="w-new-state" maxlength="48" placeholder="Uttar Pradesh, Maharashtra…" autocomplete="off">
+              </div>
+              <div class="form-row">
+                <label for="w-new-id" data-i18n="team_ward_code_opt">Ward code (optional, auto-generated)</label>
+                <input type="text" id="w-new-id" maxlength="16" placeholder="Auto (e.g. KAN-W74)" autocomplete="off">
               </div>
             </div>
             <button type="submit" class="btn btn-secondary btn-sm" style="margin-top:10px;" data-i18n="team_add_ward_btn">Add Ward</button>
@@ -339,7 +367,7 @@
 </footer>
 
 <script src="js/data.js"></script>
-<script src="js/i18n.js?v=9.8"></script>
+<script src="js/i18n.js?v=9.9"></script>
 <script src="js/auth.js?v=2.0"></script>
 <script src="js/app.js?v=7.7"></script>
 <script>
@@ -362,6 +390,40 @@ function roleLabel(role) {
   return role;
 }
 
+function buildWardOptionsHtml(wards, includeCustom = false) {
+  const groups = new Map();
+  for (const w of wards || []) {
+    const cityKey = w.city || "Other";
+    if (!groups.has(cityKey)) groups.set(cityKey, []);
+    groups.get(cityKey).push(w);
+  }
+  let html = "";
+  if (groups.size > 1) {
+    for (const [city, list] of groups.entries()) {
+      html += `<optgroup label="${sunwaiEscapeHtml(city)}">` +
+        list.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("") +
+        `</optgroup>`;
+    }
+  } else {
+    html = (wards || []).map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+  }
+  if (includeCustom) {
+    html += `<option value="__CUSTOM__">${sunwaiEscapeHtml(sunwaiT("team_ward_custom_opt"))}</option>`;
+  }
+  return html;
+}
+
+function toggleCustomWardInline() {
+  const box = document.getElementById("custom-ward-inline");
+  const isComm = document.getElementById("u-role")?.value === "commissioner";
+  const show = !isComm && document.getElementById("u-ward")?.value === "__CUSTOM__";
+  if (box) box.style.display = show ? "block" : "none";
+  const cityIn = document.getElementById("u-cw-city");
+  const nameIn = document.getElementById("u-cw-name");
+  if (cityIn) cityIn.required = show;
+  if (nameIn) nameIn.required = show;
+}
+
 function syncWardDropdowns(wards) {
   liveWards = wards || [];
   const filterDd = document.getElementById("ward-filter-dropdown");
@@ -370,16 +432,16 @@ function syncWardDropdowns(wards) {
   if (filterDd && liveWards.length) {
     const prev = filterDd.value;
     filterDd.innerHTML = `<option value="">${sunwaiEscapeHtml(sunwaiT("opt_all_wards"))}</option>` +
-      liveWards.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+      buildWardOptionsHtml(liveWards, false);
     filterDd.value = prev;
   }
   if (newsDd && liveWards.length) {
     const prev = newsDd.value;
-    newsDd.innerHTML = `<option value="">Citywide</option>` +
-      liveWards.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+    newsDd.innerHTML = `<option value="">All wards (Citywide)</option>` +
+      buildWardOptionsHtml(liveWards, false);
     newsDd.value = prev;
   }
-  if (userDd && liveWards.length) {
+  if (userDd) {
     const prev = userDd.value;
     const isComm = document.getElementById("u-role")?.value === "commissioner";
     if (isComm) {
@@ -387,9 +449,12 @@ function syncWardDropdowns(wards) {
       userDd.disabled = true;
     } else {
       userDd.disabled = false;
-      userDd.innerHTML = liveWards.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
-      if (prev && liveWards.some(w => w.id === prev)) userDd.value = prev;
+      userDd.innerHTML = buildWardOptionsHtml(liveWards, true);
+      if (prev === "__CUSTOM__" || (prev && liveWards.some(w => w.id === prev))) {
+        userDd.value = prev;
+      }
     }
+    toggleCustomWardInline();
   }
 }
 
@@ -581,6 +646,7 @@ document.getElementById("post-news-form").addEventListener("submit", async (e) =
 });
 
 document.getElementById("u-role")?.addEventListener("change", () => syncWardDropdowns(liveWards));
+document.getElementById("u-ward")?.addEventListener("change", toggleCustomWardInline);
 document.getElementById("u-gen-pw")?.addEventListener("click", () => {
   document.getElementById("u-password").value = generateStrongPassword(12);
 });
@@ -592,13 +658,23 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
   e.preventDefault();
   const password = document.getElementById("u-password").value;
   const role = document.getElementById("u-role").value;
+  const selectedWard = document.getElementById("u-ward").value;
+  const useCustomWard = role !== "commissioner" && selectedWard === "__CUSTOM__";
   const payload = {
     username: document.getElementById("u-username").value.trim().toLowerCase(),
     displayName: document.getElementById("u-display-name").value.trim(),
     role,
-    wardId: role === "commissioner" ? null : document.getElementById("u-ward").value,
+    wardId: (role === "commissioner" || useCustomWard) ? null : selectedWard,
     password,
   };
+  if (useCustomWard) {
+    payload.customWard = {
+      id: document.getElementById("u-cw-id").value.trim(),
+      city: document.getElementById("u-cw-city").value.trim(),
+      state: document.getElementById("u-cw-state").value.trim(),
+      name: document.getElementById("u-cw-name").value.trim(),
+    };
+  }
   try {
     const res = await sunwaiFetch("/api/admin/users", {
       method: "POST",
@@ -616,7 +692,8 @@ document.getElementById("create-user-form")?.addEventListener("submit", async (e
       `Role: <strong>${sunwaiEscapeHtml(roleLabel(u.role))}</strong> · Ward: <strong>${sunwaiEscapeHtml(wardDisplay)}</strong>`;
     document.getElementById("created-cred-card").style.display = "flex";
     document.getElementById("create-user-form").reset();
-    syncWardDropdowns(liveWards);
+    if (useCustomWard) await loadWardsMeta();
+    else syncWardDropdowns(liveWards);
     await loadStaffDirectory();
     sunwaiToast(`Created ${u.username}`, "success");
   } catch (err) { sunwaiToast(err.message, "error"); }
@@ -641,6 +718,8 @@ document.getElementById("create-ward-form")?.addEventListener("submit", async (e
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         id: document.getElementById("w-new-id").value.trim(),
+        city: document.getElementById("w-new-city").value.trim(),
+        state: document.getElementById("w-new-state").value.trim(),
         name: document.getElementById("w-new-name").value.trim(),
       }),
     });
@@ -649,7 +728,10 @@ document.getElementById("create-ward-form")?.addEventListener("submit", async (e
     document.getElementById("create-ward-form").reset();
     await loadWardsMeta();
     const uWard = document.getElementById("u-ward");
-    if (uWard && document.getElementById("u-role").value !== "commissioner") uWard.value = d.ward.id;
+    if (uWard && document.getElementById("u-role").value !== "commissioner") {
+      uWard.value = d.ward.id;
+      toggleCustomWardInline();
+    }
     sunwaiToast(sunwaiT("team_ward_added"), "success");
   } catch (err) { sunwaiToast(err.message, "error"); }
 });
