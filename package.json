@@ -1,30 +1,18 @@
 {
-  "name": "sunwai",
+  "name": "sunwai-platform",
   "version": "2.0.0",
-  "description": "SUNWAI: AI-powered civic issue reporting, YOLO auto-triage, geospatial deduplication, and citizen trust-loop platform.",
+  "description": "SUNWAI — Fast, Looks Good, Secure, Scalable, Reliable Civic Accountability Platform (Team GIT BASH)",
   "main": "server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "test": "node tests/test_ai_and_duplicates.js",
-    "lint": "node --check server.js lib/classifier.js lib/geo.js lib/supabase.js lib/ward-extractor.js",
-    "ai:start": "python ai_service/server.py --port 5001",
-    "ai:install": "pip install -r ai_service/requirements.txt"
+    "start:cluster": "node cluster.js",
+    "test": "node --test tests/integration.test.js",
+    "backup": "node scripts/backup.js",
+    "rollback": "node scripts/rollback.js"
   },
-  "keywords": [
-    "civic-tech",
-    "smart-city",
-    "grievance-redressal",
-    "yolo",
-    "object-detection",
-    "fastapi",
-    "nodejs",
-    "leaflet",
-    "geospatial"
-  ],
-  "author": "Sunwai Team",
-  "license": "MIT",
-  "engines": {
-    "node": ">=18.0.0"
-  }
+  "author": "Team GIT BASH — Devansh Pandey & Lakshya Agnihotri (MPEC 046)",
+  "license": "MIT"
 }

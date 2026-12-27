@@ -1,0 +1,18 @@
+<svg viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sunwai, Citizen wordmark">
+  <!-- Original S-wave civic seal mark -->
+  <g transform="translate(10, 12)">
+    <rect x="4" y="4" width="88" height="88" rx="20" fill="#182128" stroke="#B08D50" stroke-width="2"/>
+    <path d="M 65 32 C 56 21, 33 21, 31.5 36 C 30.5 46, 42 47, 48 48" fill="none" stroke="#B84B62" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M 22 39 A 27 27 0 0 1 48 20" fill="none" stroke="#CEB178" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M 31 64 C 40 75, 63 75, 64.5 60 C 65.5 50, 54 49, 48 48" fill="none" stroke="#5AA29D" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M 74 57 A 27 27 0 0 1 48 76" fill="none" stroke="#CEB178" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="48" cy="48" r="7.5" fill="#182128" stroke="#CEB178" stroke-width="2"/>
+    <path d="M 44.5 48.2 L 47 50.6 L 51.8 45.6" fill="none" stroke="#FAF6EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Crisp serif-authoritative wordmark + closed-loop baseline -->
+  <text x="122" y="69" font-family="'Noto Serif', Georgia, serif" font-size="56" font-weight="700" letter-spacing="-1" fill="#182128">Sunwai</text>
+  <line x1="122" y1="82" x2="348" y2="82" stroke="#B08D50" stroke-width="2"/>
+  <circle cx="348" cy="82" r="3.5" fill="#215B57"/>
+  <text x="122" y="100" font-family="'Noto Sans', 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#5C6770">CIVIC HEARING · CITIZEN</text>
+</svg>

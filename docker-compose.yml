@@ -1,40 +1,56 @@
-version: '3.8'
-
 services:
-  # ----------------------------------------------------------------------------
-  # SUNWAI Core Node.js Web Server (Citizen Portal, Admin, Field Dashboard, API)
-  # ----------------------------------------------------------------------------
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: sunwai-web
+  redis:
+    image: redis:7-alpine
     restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      - PORT=3000
-      - AI_SERVICE_URL=http://ai-service:5001
-      - AI_CONFIDENCE_THRESHOLD=0.70
-      - SUPABASE_URL=${SUPABASE_URL:-}
-      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}
-    volumes:
-      - ./data:/app/data
-      - ./uploads:/app/uploads
-    depends_on:
-      ai-service:
-        condition: service_started
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
-  # ----------------------------------------------------------------------------
-  # SUNWAI AI Inference Microservice (FastAPI + YOLOv8 Civic Detector)
-  # ----------------------------------------------------------------------------
-  ai-service:
-    build:
-      context: ./ai_service
-      dockerfile: Dockerfile
-    container_name: sunwai-ai
+  sunwai-1:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: "3000"
+    volumes:
+      - sunwai_data:/app/data
+      - sunwai_uploads:/app/uploads
+      - sunwai_backups:/app/backups
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  sunwai-2:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: "3000"
+    volumes:
+      - sunwai_data:/app/data
+      - sunwai_uploads:/app/uploads
+      - sunwai_backups:/app/backups
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  lb:
+    image: nginx:alpine
     restart: unless-stopped
     ports:
-      - "5001:5001"
-    environment:
-      - PORT=5001
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - sunwai-1
+      - sunwai-2
+
+volumes:
+  sunwai_data:
+  sunwai_uploads:
+  sunwai_backups:

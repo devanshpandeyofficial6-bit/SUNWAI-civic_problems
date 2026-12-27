@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispatch &amp; Batch Routes, Sunwai</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=4.7">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label">Sunwai Staff Portal</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button">☾ Dark</button>
+      <div class="lang-toggle"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिंदी</button></div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="dispatch.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav">
+      <a href="fieldworker.html" data-i18n="ws_field">Field Crew</a>
+      <a href="admin-dashboard.html" data-i18n="ws_admin">Municipal Head</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="logout-btn" style="display:none;" onclick="sunwaiLogout()" data-i18n="sign_out">Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <section style="padding:44px 0 64px;">
+    <div class="container">
+      <div class="section-head-split" style="border-bottom:none; padding-bottom:0; margin-bottom:28px;">
+        <div>
+          <div class="kicker"><span data-i18n="dispatch_kicker">Operations Desk</span></div>
+          <h1 style="font-size:2.1rem; margin-bottom:4px;" data-i18n="dispatch_title">Dispatch &amp; Batch Routes</h1>
+          <p style="color:var(--slate-muted); margin:0;" data-i18n="dispatch_sub">Nearby complaints are grouped into single routes so field teams resolve more per trip.</p>
+        </div>
+        <span class="badge badge-teal" data-i18n="dispatch_savings">Approx. 62% less travel time</span>
+      </div>
+
+      <div id="auth-gate" style="display:none;"></div>
+
+      <div class="dispatch-grid" id="dispatch-workspace" style="display:none;">
+        <div class="roster-card">
+          <div style="padding:13px 16px; border-bottom:1px solid var(--rule); display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em;" data-i18n="crews_title">On-Duty Crews</strong>
+            <span class="badge badge-teal" id="crew-count"></span>
+          </div>
+          <div id="crew-list"></div>
+        </div>
+
+        <div>
+          <div class="ledger-head" style="margin-bottom:4px;">
+            <h3 data-i18n="queue_title">Open Dispatch Queue</h3>
+            <span class="badge badge-in-progress" id="tickets-badge"></span>
+          </div>
+          <div id="dispatch-tickets-list"></div>
+        </div>
+
+        <div style="background:var(--surface); border:1px solid var(--rule); border-top:2px solid var(--rule-ink); padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em;" data-i18n="route_title">Clustered Route Map</strong>
+            <span class="badge badge-reported" id="cluster-badge"></span>
+          </div>
+          <div id="dispatch-map" style="height:280px;"></div>
+          <div id="cluster-stats" style="font-size:0.84rem; color:var(--slate-muted);"></div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" onclick="sunwaiToast('Route dispatched.', 'success')" data-i18n="btn_send_route">Send Route to Crew</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js?v=7.7"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=4.7"></script>
+<script>
+let dMap = null;
+async function initDispatch() {
+  const user = await sunwaiFetchMe();
+  if (!user || !sunwaiHasRole(user, ["commissioner", "ward_admin", "dispatcher"])) {
+    window.location.replace("login.html");
+    return;
+  }
+  const gate = document.getElementById("auth-gate"), ws = document.getElementById("dispatch-workspace");
+  if (!user || !sunwaiHasRole(user, ["field_worker"])) {
+    gate.style.display = "block";
+    gate.innerHTML = sunwaiRenderEmptyState(sunwaiT("login_title"), sunwaiT("login_sub"), `<a href="login.html" class="btn btn-primary btn-sm">${sunwaiEscapeHtml(sunwaiT("nav_login"))}</a>`);
+    return;
+  }
+  document.getElementById("logout-btn").style.display = "inline-flex";
+  ws.style.display = "grid";
+  const res = await sunwaiFetch("/api/dispatch"); if (!res.ok) return;
+  const data = await res.json();
+  document.getElementById("crew-count").textContent = `${data.crewRoster.length}`;
+  document.getElementById("crew-list").innerHTML = data.crewRoster.map(c => `<div class="roster-item"><div class="roster-avatar">${sunwaiEscapeHtml(c.initials)}</div><div><div style="font-weight:700; font-size:0.9rem; color:var(--slate-strong);">${sunwaiEscapeHtml(c.name)}</div><div style="font-size:0.76rem; color:var(--slate-muted);">${sunwaiEscapeHtml(c.dept)} · ${sunwaiEscapeHtml(c.tickets)}</div></div><div class="pulse-dot"></div></div>`).join("");
+  document.getElementById("tickets-badge").textContent = `${data.openTickets.length}`;
+  document.getElementById("dispatch-tickets-list").innerHTML = data.openTickets.map(t => `<div class="ledger-row"><div class="ledger-row-top"><span class="ledger-row-id">#${sunwaiEscapeHtml(t.id)}</span>${sunwaiStatusBadge(t.status, sunwaiIsSlaBreached(t), t.verified)}</div><div class="ledger-row-title">${sunwaiEscapeHtml(t.title)}</div><div class="ledger-row-meta">${sunwaiEscapeHtml(t.wardName)}</div></div>`).join("");
+  const first = data.clusters[0];
+  document.getElementById("cluster-badge").textContent = `${data.clusters.length}`;
+  document.getElementById("cluster-stats").textContent = first ? `${first.reportsCount} → 1 route` : "";
+  if (!dMap) {
+    dMap = L.map("dispatch-map", { zoomControl: false }).setView(first ? [first.centerLat, first.centerLng] : [26.8568, 81.0118], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(dMap);
+    const pts = data.openTickets.map(t => { L.circleMarker([t.lat, t.lng], { radius: 6, fillColor: "#6A1F30", color: "#FFF", weight: 2, fillOpacity: 1 }).addTo(dMap); return [t.lat, t.lng]; });
+    if (pts.length > 1) { L.polyline(pts, { color: "#215B57", weight: 2, dashArray: "5,5" }).addTo(dMap); dMap.fitBounds(pts, { padding: [24, 24] }); }
+  }
+}
+document.addEventListener("DOMContentLoaded", initDispatch);
+document.addEventListener("sunwai:langchange", initDispatch);
+</script>
+</body>
+</html>

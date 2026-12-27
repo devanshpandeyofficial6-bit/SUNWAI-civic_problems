@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Civic News &amp; Ward Bulletins, Sunwai</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=4.7">
+<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+</head>
+<body>
+<a href="#main-content" class="skip-link" data-i18n="skip_content">Skip to main content</a>
+
+<div class="utility-bar">
+  <div class="container">
+    <span class="utility-portal-label" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+    <div class="utility-right">
+      <button class="theme-toggle-btn" type="button">☾ Dark</button>
+      <div class="lang-toggle"><button type="button" data-lang="en">EN</button><button type="button" data-lang="hi">हिंदी</button></div>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" class="brand-mark" width="44" height="44" alt="Sunwai">
+      <span class="brand-text">
+        <span class="word">Sunwai</span>
+        <span class="sub" data-i18n="brand_sub">Civic Grievance &amp; Accountability</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="report.html" data-i18n="nav_report">Report</a>
+      <a href="track.html" data-i18n="nav_track">Public Ledger</a>
+      <a href="news.html" class="current" data-i18n="nav_news">Civic News</a>
+      <a href="login.html" data-i18n="nav_login">Staff Sign In</a>
+      <a href="report.html" class="btn btn-primary btn-sm" data-i18n="nav_cta">File a Grievance</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <section style="padding:46px 0 68px;">
+    <div class="container">
+      <div style="margin-bottom:24px;">
+        <div class="kicker"><span class="live-dot"></span><span data-i18n="news_kicker">Ward Bulletins &amp; Advisories</span></div>
+        <h1 style="margin-bottom:6px;" data-i18n="news_title">Civic News</h1>
+        <p style="color:var(--slate-muted); margin:0; max-width:60ch;" data-i18n="news_sub">Official notices, maintenance advisories, and local civic updates for your ward.</p>
+      </div>
+
+      <div class="news-toolbar">
+        <div class="news-tabs" id="news-cat-tabs" role="tablist">
+          <button type="button" class="news-tab active" data-cat="" data-i18n="news_cat_all">All</button>
+          <button type="button" class="news-tab" data-cat="notice" data-i18n="news_cat_notice">Notices</button>
+          <button type="button" class="news-tab" data-cat="roads" data-i18n="news_cat_roads">Roads</button>
+          <button type="button" class="news-tab" data-cat="water" data-i18n="news_cat_water">Water</button>
+          <button type="button" class="news-tab" data-cat="power" data-i18n="news_cat_power">Lighting</button>
+          <button type="button" class="news-tab" data-cat="sanitation" data-i18n="news_cat_sanitation">Sanitation</button>
+          <button type="button" class="news-tab" data-cat="general" data-i18n="news_cat_general">General</button>
+        </div>
+        <select id="news-ward-filter" class="filter-input" style="max-width:220px; padding:6px 10px; font-size:0.84rem;"></select>
+      </div>
+
+      <div id="news-grid" aria-live="polite">
+        <div class="skeleton-card"></div>
+      </div>
+      <p class="news-sample-note" data-i18n="news_sample_note">Live local headlines from public news publishers alongside official ward notices.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Bulletin Reader Modal -->
+<div id="news-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="news-modal-title">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="news-modal-tag" class="badge badge-teal"></span>
+        <span id="news-modal-source" style="font-size:0.76rem; color:var(--champagne);"></span>
+      </div>
+      <button type="button" onclick="closeNewsModal()" aria-label="Close" style="background:transparent; border:none; color:var(--on-dark); font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="news-modal-meta" style="font-size:0.78rem; color:var(--slate-muted); margin-bottom:10px;"></div>
+      <h2 id="news-modal-title" style="font-size:1.5rem; margin-bottom:14px;"></h2>
+      <p id="news-modal-body" style="color:var(--slate); line-height:1.72; margin-bottom:22px;"></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a id="news-modal-ext" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="display:none;" data-i18n="news_source_link">Read original article ↗</a>
+        <a href="report.html" class="btn btn-secondary btn-sm" data-i18n="news_related_cta">Report a related issue</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
+    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js?v=7.7"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js?v=4.7"></script>
+<script>
+let allNews = [];
+let activeCategory = "";
+
+function populateWardSelect() {
+  const sel = document.getElementById("news-ward-filter");
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">${sunwaiEscapeHtml(sunwaiT("opt_all_wards"))}</option>` +
+    SUNWAI_WARDS.map(w => `<option value="${sunwaiEscapeHtml(w.id)}">${sunwaiEscapeHtml(w.name)}</option>`).join("");
+  sel.value = prev;
+}
+
+function localizedField(item, base) {
+  const lang = sunwaiGetLang();
+  return lang === "hi" ? (item[`${base}Hi`] || item[`${base}En`]) : item[`${base}En`];
+}
+
+function renderNews() {
+  const grid = document.getElementById("news-grid");
+  if (!allNews.length) {
+    grid.className = "";
+    grid.innerHTML = sunwaiRenderEmptyState(sunwaiT("news_empty_t"), sunwaiT("news_empty_d"));
+    return;
+  }
+  grid.className = "news-list-grid";
+  grid.innerHTML = allNews.map(item => {
+    const tagCls = item.isOfficial ? "badge-teal" : "badge-reported";
+    const tagLabel = sunwaiT(item.isOfficial ? "news_official_tag" : "news_desk_tag");
+    const wardLabel = item.wardName || sunwaiT("news_citywide");
+    return `
+      <article class="news-grid-item" data-news-id="${sunwaiEscapeHtml(item.id)}">
+        <div class="news-meta-line">
+          <span class="badge ${tagCls}">${sunwaiEscapeHtml(tagLabel)}</span>
+          <span>${sunwaiEscapeHtml(item.sourceName)}</span>
+          <span>·</span>
+          <span>${sunwaiEscapeHtml(sunwaiFormatDate(item.publishedAt))}</span>
+        </div>
+        <h3 class="news-wire-title" style="font-size:1.14rem;">${sunwaiEscapeHtml(localizedField(item, "title"))}</h3>
+        <p class="news-wire-summary" style="margin:6px 0 10px;">${sunwaiEscapeHtml(localizedField(item, "summary"))}</p>
+        <div style="font-size:0.76rem; color:var(--burgundy); font-weight:700;">${sunwaiEscapeHtml(wardLabel)} · ${sunwaiEscapeHtml(sunwaiT("news_read_more"))} →</div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll("[data-news-id]").forEach(el => {
+    el.addEventListener("click", () => openNewsModal(el.getAttribute("data-news-id")));
+  });
+}
+
+function openNewsModal(id) {
+  const item = allNews.find(n => n.id === id);
+  if (!item) return;
+  document.getElementById("news-modal-tag").textContent = sunwaiT(item.isOfficial ? "news_official_tag" : "news_desk_tag");
+  document.getElementById("news-modal-tag").className = `badge ${item.isOfficial ? "badge-teal" : "badge-reported"}`;
+  document.getElementById("news-modal-source").textContent = item.sourceName;
+  document.getElementById("news-modal-meta").textContent = `${item.wardName || sunwaiT("news_citywide")} · ${sunwaiFormatDate(item.publishedAt)}`;
+  document.getElementById("news-modal-title").textContent = localizedField(item, "title");
+  document.getElementById("news-modal-body").textContent = localizedField(item, "body");
+  const extLink = document.getElementById("news-modal-ext");
+  const safeExt = sunwaiSafeUrl(item.url);
+  if (safeExt) { extLink.href = safeExt; extLink.style.display = "inline-flex"; }
+  else { extLink.style.display = "none"; }
+  document.getElementById("news-modal").style.display = "flex";
+}
+
+function closeNewsModal() { document.getElementById("news-modal").style.display = "none"; }
+
+async function loadNews() {
+  const ward = document.getElementById("news-ward-filter").value;
+  const qs = new URLSearchParams({ limit: "24", lang: sunwaiGetLang() });
+  if (ward) qs.set("ward", ward);
+  if (activeCategory) qs.set("category", activeCategory);
+  try {
+    const res = await sunwaiFetch(`/api/news?${qs.toString()}`);
+    if (!res.ok) throw new Error("Failed");
+    const payload = await res.json();
+    allNews = payload.news || [];
+    const noteEl = document.querySelector(".news-sample-note");
+    if (noteEl) noteEl.textContent = sunwaiT(payload.sourceMode === "offline" ? "news_offline_note" : "news_sample_note");
+    renderNews();
+  } catch {
+    allNews = [];
+    renderNews();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  populateWardSelect();
+  const initialWard = new URLSearchParams(window.location.search).get("ward");
+  if (initialWard) document.getElementById("news-ward-filter").value = initialWard;
+  document.getElementById("news-ward-filter").addEventListener("change", loadNews);
+  document.querySelectorAll("#news-cat-tabs .news-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#news-cat-tabs .news-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.getAttribute("data-cat") || "";
+      loadNews();
+    });
+  });
+  loadNews();
+});
+
+document.addEventListener("sunwai:langchange", () => {
+  populateWardSelect();
+  loadNews();
+});
+</script>
+</body>
+</html>
