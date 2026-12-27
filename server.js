@@ -499,7 +499,7 @@ async function classifyImageWithGemini(imageDataUrl, description = '') {
   if (!m) throw new Error('Invalid image data URL');
   const mimeType = m[1] === 'image/jpg' ? 'image/jpeg' : m[1];
   const base64Data = m[2];
-  const model = config.geminiModel || 'gemini-2.5-flash';
+  const model = config.geminiModel || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
   const prompt = [
     'You are classifying a civic grievance photograph for a municipal reporting portal.',
@@ -1110,7 +1110,7 @@ async function handleApi(req, res, parsedUrl, span) {
 
 async function estimateWardWithGemini({ lat, lng, road, locality, city, district, state, pincode, imageDataUrl = '' }) {
   if (!config.geminiApiKey) return null;
-  const model = config.geminiModel || 'gemini-2.5-flash';
+  const model = config.geminiModel || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
   const hasImage = typeof imageDataUrl === 'string' && /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(imageDataUrl);
   const parts = [{
