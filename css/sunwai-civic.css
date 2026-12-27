@@ -1984,3 +1984,64 @@ body.theme-emerald .filter-input {
   border-color: rgba(52, 211, 153, 0.36);
   color: #E6F4F0;
 }
+
+/* Team & Ward Credentials Management Panel (v10.3) */
+.team-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+.team-form-grid .form-row { margin-bottom: 0; }
+.team-pw-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.team-pw-row input { flex: 1; min-width: 0; }
+.team-cred-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: rgba(20, 110, 92, 0.10);
+  border: 1px solid rgba(20, 110, 92, 0.32);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+[data-theme="dark"] .team-cred-card {
+  background: rgba(20, 110, 92, 0.22);
+  border-color: rgba(52, 211, 153, 0.36);
+}
+.team-cred-card code {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(15, 32, 56, 0.08);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+[data-theme="dark"] .team-cred-card code {
+  background: rgba(255, 255, 255, 0.12);
+  color: #E8F5F1;
+}
+.team-add-ward-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--rule);
+  background: rgba(255, 255, 255, 0.35);
+}
+[data-theme="dark"] .team-add-ward-box {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(110, 231, 183, 0.26);
+}
+.team-actions-cell {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .team-form-grid { grid-template-columns: 1fr; }
+}

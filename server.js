@@ -774,7 +774,7 @@ async function handleApi(req, res, parsedUrl, span) {
     if (hit) {
       return sendJson(req, res, 200, hit, { 'X-Cache': 'HIT', 'X-Cache-Backend': cache.stats().backend });
     }
-    const payload = { success: true, wards: db.SUNWAI_WARDS, categories: db.SUNWAI_CATEGORIES };
+    const payload = { success: true, wards: db.listWards(), categories: db.SUNWAI_CATEGORIES };
     await cache.set(cacheKey, payload, 300);
     return sendJson(req, res, 200, payload, { 'X-Cache': 'MISS', 'X-Cache-Backend': cache.stats().backend });
   }
@@ -1501,6 +1501,95 @@ async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
       snapshot.recentSpans = tracing.getRecentSpans(20);
     }
     return sendJson(req, res, 200, { success: true, metrics: snapshot });
+  }
+
+  // Commissioner-only Staff Credentials & Ward Management endpoints
+  if (pathname === '/api/admin/wards' && method === 'GET') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['ward_admin'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden.' });
+    }
+    return sendJson(req, res, 200, { success: true, wards: db.listWards() });
+  }
+
+  if (pathname === '/api/admin/wards' && method === 'POST') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    const body = await parseBody(req);
+    try {
+      const ward = db.createWard(body);
+      await cache.delPrefix('meta:');
+      await cache.delPrefix('stats:');
+      logger.info('Ward created by commissioner', { actor: user.username, wardId: ward.id, wardName: ward.name });
+      return sendJson(req, res, 201, { success: true, ward });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
+  }
+
+  if (pathname === '/api/admin/users' && method === 'GET') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    return sendJson(req, res, 200, { success: true, users: db.listUsers() });
+  }
+
+  if (pathname === '/api/admin/users' && method === 'POST') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    const body = await parseBody(req);
+    try {
+      const created = db.createUser(body);
+      logger.info('Staff account created by commissioner', {
+        actor: user.username,
+        newUsername: created.username,
+        role: created.role,
+        wardId: created.wardId,
+      });
+      return sendJson(req, res, 201, { success: true, user: created });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
+  }
+
+  const resetPwMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/reset-password$/);
+  if (resetPwMatch && method === 'POST') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    const body = await parseBody(req);
+    try {
+      const updated = db.resetUserPassword(resetPwMatch[1], body.password);
+      logger.info('Staff password reset by commissioner', { actor: user.username, targetUsername: updated.username });
+      return sendJson(req, res, 200, { success: true, user: updated });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
+  }
+
+  const delUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (delUserMatch && method === 'DELETE') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    try {
+      const removed = db.deleteUser(delUserMatch[1], user.id);
+      logger.info('Staff account removed by commissioner', { actor: user.username, removedUsername: removed.username });
+      return sendJson(req, res, 200, { success: true, removed });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
   }
 
   // Commissioner-only Backup & Rollback endpoints
