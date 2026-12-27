@@ -57,6 +57,21 @@ async function sunwaiLogout() {
   window.location.href = "login.html";
 }
 
+function sunwaiDashboardUrl(user) {
+  if (!user || !user.role) return "login.html";
+  if (user.role === "commissioner") return "admin-dashboard.html";
+  if (user.role === "ward_admin") return "ward-dashboard.html";
+  if (user.role === "field_worker") return "fieldworker.html";
+  return "index.html";
+}
+
+function sunwaiRoleTitle(role) {
+  if (role === "commissioner") return "Municipal Head";
+  if (role === "ward_admin") return "Ward Officer";
+  if (role === "field_worker") return "Field Crew";
+  return role || "Staff";
+}
+
 function sunwaiHasRole(user, roles) {
   if (!user || !user.role) return false;
   const hierarchy = {

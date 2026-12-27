@@ -817,6 +817,7 @@ async function handleApi(req, res, parsedUrl, span) {
           displayName: account.display_name,
           role: account.role,
           wardId: account.ward_id,
+          wardName: account.ward_name || null,
           csrfToken: session.csrfToken,
         },
       },
@@ -833,6 +834,7 @@ async function handleApi(req, res, parsedUrl, span) {
         displayName: user.displayName,
         role: user.role,
         wardId: user.wardId,
+        wardName: user.wardName || null,
         csrfToken: user.csrfToken,
       },
     });

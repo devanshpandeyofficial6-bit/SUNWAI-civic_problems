@@ -340,7 +340,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/i18n.js?v=9.8"></script>
-<script src="js/auth.js"></script>
+<script src="js/auth.js?v=2.0"></script>
 <script src="js/app.js?v=7.7"></script>
 <script>
 let currentUser = null;
@@ -466,24 +466,33 @@ function closeResetPwModal() {
 
 async function initAuthUI() {
   currentUser = await sunwaiFetchMe();
-  if (!currentUser || !sunwaiHasRole(currentUser, ["commissioner", "ward_admin"])) {
+  if (!currentUser) {
+    window.location.replace("login.html");
+    return false;
+  }
+  if (currentUser.role === "ward_admin") {
+    window.location.replace("ward-dashboard.html");
+    return false;
+  }
+  if (currentUser.role === "field_worker") {
+    window.location.replace("fieldworker.html");
+    return false;
+  }
+  if (!sunwaiHasRole(currentUser, ["commissioner"])) {
     window.location.replace("login.html");
     return false;
   }
   document.getElementById("auth-btn").style.display = "none";
   document.getElementById("logout-btn").style.display = "inline-flex";
-  if (sunwaiHasRole(currentUser, ["ward_admin"])) {
-    document.getElementById("post-news-panel").style.display = "block";
-  }
+  document.getElementById("post-news-panel").style.display = "block";
+  const sideName = document.querySelector(".ws-profile strong");
+  const sideSub = document.querySelector(".ws-profile span:last-child");
+  if (sideName) sideName.textContent = currentUser.displayName || currentUser.username;
+  if (sideSub) sideSub.textContent = "Municipal Head · All Wards";
   await loadWardsMeta();
-  if (currentUser.role === "commissioner") {
-    document.getElementById("staff-mgmt-panel").style.display = "block";
-    document.getElementById("ws-nav-team").style.display = "flex";
-    await loadStaffDirectory();
-  }
-  if (!sunwaiHasRole(currentUser, ["commissioner"]) && currentUser.wardId) {
-    const dd = document.getElementById("ward-filter-dropdown"); dd.value = currentUser.wardId; dd.disabled = true;
-  }
+  document.getElementById("staff-mgmt-panel").style.display = "block";
+  document.getElementById("ws-nav-team").style.display = "flex";
+  await loadStaffDirectory();
   return true;
 }
 
@@ -520,7 +529,7 @@ async function initDashboard() {
     document.getElementById("ranking-table-body").innerHTML = stats.wardLeaderboard.map((row, i) => `
       <tr>
         <td><strong>#${i + 1}</strong></td>
-        <td><strong>${sunwaiEscapeHtml(String(row.wardName).split(",")[0].trim())}</strong><span class="ward-sub">${sunwaiEscapeHtml(String(row.wardName).split(",").slice(1).join(",").trim())}</span></td>
+        <td><strong>${sunwaiEscapeHtml(String(row.wardName).split(",")[0].trim())}</strong><span class="ward-sub">${sunwaiEscapeHtml(String(row.wardName).split(",").slice(1).join(",").trim())} · <a href="ward-dashboard.html?ward=${encodeURIComponent(row.wardId)}" style="color:var(--sky); font-weight:600;">Open console →</a></span></td>
         <td><strong style="color:${row.score >= 70 ? "var(--teal)" : row.score >= 50 ? "var(--sky)" : "var(--chart-low)"};">${sunwaiEscapeHtml(row.score)}</strong></td>
         <td>${sunwaiEscapeHtml(row.pending)}</td><td>${sunwaiEscapeHtml(row.disputed)}</td><td>${sunwaiEscapeHtml(row.breaches)}</td>
         <td><span class="badge ${row.trend.startsWith("+") ? "badge-teal" : "badge-reported"}">${sunwaiEscapeHtml(row.trend)}</span></td>
