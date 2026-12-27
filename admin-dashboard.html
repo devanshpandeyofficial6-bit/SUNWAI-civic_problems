@@ -6,11 +6,11 @@
 <title>Ward Accountability Dashboard, Sunwai</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css?v=4.7">
-<link rel="stylesheet" href="css/sunwai-soft.css?v=8.1">
+<link rel="stylesheet" href="css/sunwai-civic.css?v=10.1">
 </head>
-<body>
+<body class="theme-emerald">
 
 <div class="utility-bar">
   <div class="container">
@@ -71,17 +71,17 @@
         </nav>
 
         <div class="ws-sidebar-foot">
-          <strong style="color:var(--slate-strong); display:block; margin-bottom:4px;">Lucknow Wards</strong>
+          <strong style="display:block; margin-bottom:3px;">Lucknow Wards</strong>
           <span data-i18n="admin_sub">Overview across all participating wards</span>
         </div>
       </aside>
 
       <div class="ws-main">
-        <div class="section-head-split" style="border-bottom:none; padding-bottom:0; margin-bottom:24px;">
+        <div class="ws-main-head">
           <div>
             <div class="kicker"><span data-i18n="admin_kicker">Municipal Oversight</span></div>
-            <h1 style="font-size:2.05rem; margin-bottom:4px;" data-i18n="admin_title">Ward Accountability Dashboard</h1>
-            <p id="view-scope-label" style="color:var(--slate-muted); margin:0;" data-i18n="admin_sub">Overview across all participating wards</p>
+            <h1 data-i18n="admin_title">Ward Accountability Dashboard</h1>
+            <p id="view-scope-label" data-i18n="admin_sub">Overview across all participating wards</p>
           </div>
           <span class="badge badge-teal"><span class="live-dot"></span> <span data-i18n="admin_live">Live updates</span></span>
         </div>
@@ -107,7 +107,7 @@
             </div>
             <svg class="kpi-ring-svg" viewBox="0 0 60 60" aria-hidden="true">
               <circle class="kpi-ring-bg" cx="30" cy="30" r="24"/>
-              <circle class="kpi-ring-fg" id="ring-avg" cx="30" cy="30" r="24" stroke="var(--sky-deep)" stroke-dasharray="150.8" stroke-dashoffset="54"/>
+              <circle class="kpi-ring-fg" id="ring-avg" cx="30" cy="30" r="24" stroke="var(--sky)" stroke-dasharray="150.8" stroke-dashoffset="54"/>
             </svg>
           </div>
 
@@ -126,53 +126,70 @@
           <div class="kpi-ring-card tint-coral">
             <div>
               <div class="kpi-label" data-i18n="kpi_overdue">Past deadline</div>
-              <div class="kpi-val" style="color:var(--burgundy);" id="kpi-breaches"><div class="skeleton sk-num"></div></div>
+              <div class="kpi-val" style="color:var(--chart-low);" id="kpi-breaches"><div class="skeleton sk-num"></div></div>
               <div class="kpi-sub" data-i18n="kpi_overdue_s">Requires action</div>
             </div>
             <svg class="kpi-ring-svg" viewBox="0 0 60 60" aria-hidden="true">
               <circle class="kpi-ring-bg" cx="30" cy="30" r="24"/>
-              <circle class="kpi-ring-fg" id="ring-breaches" cx="30" cy="30" r="24" stroke="var(--burgundy)" stroke-dasharray="150.8" stroke-dashoffset="98"/>
+              <circle class="kpi-ring-fg" id="ring-breaches" cx="30" cy="30" r="24" stroke="var(--chart-low)" stroke-dasharray="150.8" stroke-dashoffset="98"/>
             </svg>
           </div>
         </div>
 
-      <div style="margin-bottom:40px;">
-        <div class="section-head-split" style="margin-bottom:14px;">
-          <h3 style="margin:0;" data-i18n="score_title">Civic Health Score by Ward</h3>
-          <span style="font-size:0.78rem; color:var(--slate-muted);"><span data-i18n="legend_healthy">Healthy (70+)</span> · <span data-i18n="legend_mod">Moderate ( to )</span> · <span data-i18n="legend_low">Needs attention (&lt;50)</span></span>
+        <div class="ws-dash-row">
+          <section class="ws-panel" aria-label="Civic Health Score by Ward">
+            <div class="ws-panel-head" style="flex-direction:column; gap:6px;">
+              <h3 data-i18n="score_title">Civic Health Score by Ward</h3>
+              <div class="ws-panel-sub">
+                <span><i style="display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--teal); margin-right:4px; vertical-align:middle;"></i><span data-i18n="legend_healthy">Healthy (70+)</span></span>
+                <span><i style="display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--sky); margin-right:4px; vertical-align:middle;"></i><span data-i18n="legend_mod">Moderate (50 to 69)</span></span>
+                <span><i style="display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--chart-low); margin-right:4px; vertical-align:middle;"></i><span data-i18n="legend_low">Needs attention (&lt;50)</span></span>
+              </div>
+            </div>
+            <div class="chart-bars-wrap" id="admin-chart-bars"></div>
+          </section>
+
+          <section class="ws-panel" aria-label="Ward Ranking">
+            <div class="ws-panel-head">
+              <h3 data-i18n="rank_title">Ward Ranking</h3>
+              <span class="ws-panel-sub" data-i18n="kpi_verified_s">Citizen-confirmed</span>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th data-i18n="th_rank">Rank</th><th data-i18n="th_ward">Ward</th><th data-i18n="th_score">Score</th><th data-i18n="th_open">Open</th><th data-i18n="th_reopen">Reopened</th><th data-i18n="th_overdue">Overdue</th><th data-i18n="th_trend">Trend</th></tr>
+                </thead>
+                <tbody id="ranking-table-body"><tr><td colspan="7"><div class="skeleton sk-line"></div></td></tr></tbody>
+              </table>
+            </div>
+          </section>
         </div>
-        <div class="chart-bars-wrap" id="admin-chart-bars"></div>
-      </div>
 
-      <div style="margin-bottom:40px;">
-        <h3 style="margin-bottom:12px;" data-i18n="rank_title">Ward Ranking</h3>
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr><th data-i18n="th_rank">Rank</th><th data-i18n="th_ward">Ward</th><th data-i18n="th_score">Score</th><th data-i18n="th_open">Open</th><th data-i18n="th_reopen">Reopened</th><th data-i18n="th_overdue">Overdue</th><th data-i18n="th_trend">Trend</th></tr>
-            </thead>
-            <tbody id="ranking-table-body"><tr><td colspan="7"><div class="skeleton sk-line"></div></td></tr></tbody>
-          </table>
-        </div>
-      </div>
+        <section class="ws-panel" aria-label="Emerging Hotspots">
+          <div class="ws-panel-head" style="margin-bottom:12px;">
+            <div>
+              <h3 data-i18n="hotspots_title">Emerging Hotspots</h3>
+              <p class="ws-panel-sub" style="margin-top:2px;" data-i18n="hotspots_sub">Wards showing elevated complaint volume in recent days.</p>
+            </div>
+            <a href="dispatch.html" class="btn btn-secondary btn-sm" data-i18n="ws_dispatch">Dispatch</a>
+          </div>
+          <div id="hotspot-cards" class="ws-hotspots-grid"></div>
+        </section>
 
-      <div style="margin-bottom:40px;">
-        <h3 style="margin-bottom:4px;" data-i18n="hotspots_title">Emerging Hotspots</h3>
-        <p style="font-size:0.88rem; color:var(--slate-muted); margin-bottom:16px;" data-i18n="hotspots_sub">Wards showing elevated complaint volume in recent days.</p>
-        <div id="hotspot-cards" class="pillars-ruled" style="grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); border-top:2px solid var(--rule-ink);"></div>
-      </div>
+        <section class="ws-panel" aria-label="Overdue Register">
+          <div class="ws-panel-head">
+            <h3 data-i18n="overdue_title">Overdue Register</h3>
+            <span class="ws-panel-sub" data-i18n="kpi_overdue_s">Requires action</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th data-i18n="th_ticket">Ticket</th><th data-i18n="th_issue">Issue</th><th data-i18n="th_ward">Ward</th><th data-i18n="th_type">Type</th><th data-i18n="th_action">Action</th></tr></thead>
+              <tbody id="breach-table-body"><tr><td colspan="5"><div class="skeleton sk-line"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
 
-      <div style="margin-bottom:36px;">
-        <h3 style="margin-bottom:12px;" data-i18n="overdue_title">Overdue Register</h3>
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead><tr><th data-i18n="th_ticket">Ticket</th><th data-i18n="th_issue">Issue</th><th data-i18n="th_ward">Ward</th><th data-i18n="th_type">Type</th><th data-i18n="th_action">Action</th></tr></thead>
-            <tbody id="breach-table-body"><tr><td colspan="5"><div class="skeleton sk-line"></div></td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-      <details id="post-news-panel" style="display:none; border-top:1px solid var(--rule); padding:16px 0; margin-bottom:8px;">
+      <details id="post-news-panel" style="display:none;">
         <summary style="cursor:pointer; font-size:0.88rem; font-weight:700; color:var(--burgundy);" data-i18n="news_post_summary">Publish an official ward notice</summary>
         <form id="post-news-form" style="max-width:640px; margin-top:14px;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
@@ -205,12 +222,12 @@
 <footer class="site-footer">
   <div class="container">
     <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
-    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+    <div data-i18n="footer_college">Devansh Pandey · Maharana Pratap Engineering College (046)</div>
   </div>
 </footer>
 
 <script src="js/data.js"></script>
-<script src="js/i18n.js?v=7.7"></script>
+<script src="js/i18n.js?v=9.5"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=7.7"></script>
 <script>
@@ -265,28 +282,28 @@ async function initDashboard() {
     document.getElementById("ranking-table-body").innerHTML = stats.wardLeaderboard.map((row, i) => `
       <tr>
         <td><strong>#${i + 1}</strong></td>
-        <td><strong>${sunwaiEscapeHtml(row.wardName)}</strong></td>
-        <td><strong style="color:${row.score >= 70 ? "var(--teal)" : row.score >= 50 ? "var(--champagne-deep)" : "var(--burgundy)"};">${sunwaiEscapeHtml(row.score)}</strong></td>
+        <td><strong>${sunwaiEscapeHtml(String(row.wardName).split(",")[0].trim())}</strong><span class="ward-sub">${sunwaiEscapeHtml(String(row.wardName).split(",").slice(1).join(",").trim())}</span></td>
+        <td><strong style="color:${row.score >= 70 ? "var(--teal)" : row.score >= 50 ? "var(--sky)" : "var(--chart-low)"};">${sunwaiEscapeHtml(row.score)}</strong></td>
         <td>${sunwaiEscapeHtml(row.pending)}</td><td>${sunwaiEscapeHtml(row.disputed)}</td><td>${sunwaiEscapeHtml(row.breaches)}</td>
         <td><span class="badge ${row.trend.startsWith("+") ? "badge-teal" : "badge-reported"}">${sunwaiEscapeHtml(row.trend)}</span></td>
       </tr>`).join("");
 
     const { predictions } = await hotRes.json();
     document.getElementById("hotspot-cards").innerHTML = predictions.map(h => `
-      <div class="pillar-col" style="padding:20px 20px 18px; border-bottom:1px solid var(--rule);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
-          <span class="pillar-num" style="margin:0;">${sunwaiEscapeHtml(h.wardName)}</span>
-          <span class="badge ${h.risk === "high" ? "badge-merged" : "badge-reported"}">${sunwaiEscapeHtml(h.growthRate)}</span>
+      <div class="ws-hotspot-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--sky);">${sunwaiEscapeHtml(h.wardName)}</span>
+          <span class="badge ${h.risk === "high" ? "badge-sla-breach" : "badge-reported"}">${sunwaiEscapeHtml(h.growthRate)}</span>
         </div>
-        <h4 style="margin:0 0 6px;">${sunwaiEscapeHtml(sunwaiCategoryLabel(h.category))}</h4>
-        <p style="font-size:0.86rem; margin-bottom:14px;">${sunwaiEscapeHtml(h.action)}</p>
+        <h4>${sunwaiEscapeHtml(sunwaiCategoryLabel(h.category))}</h4>
+        <p>${sunwaiEscapeHtml(h.action)}</p>
         <a href="dispatch.html" class="btn btn-secondary btn-sm">${sunwaiEscapeHtml(sunwaiT("btn_assign_crew"))}</a>
       </div>`).join("");
 
     const breaches = (compRes.data.complaints || []).filter(sunwaiIsSlaBreached);
     document.getElementById("breach-table-body").innerHTML = breaches.length ? breaches.map(c => `
       <tr>
-        <td><strong style="color:var(--burgundy);">#${sunwaiEscapeHtml(c.id)}</strong></td>
+        <td><strong style="color:var(--chart-low);">#${sunwaiEscapeHtml(c.id)}</strong></td>
         <td>${sunwaiEscapeHtml(c.title)}</td><td>${sunwaiEscapeHtml(c.wardName)}</td>
         <td>${sunwaiEscapeHtml(sunwaiCategoryLabel(c.category))}</td>
         <td><a href="track.html?search=${encodeURIComponent(c.id)}" class="btn btn-secondary btn-sm">${sunwaiEscapeHtml(sunwaiT("btn_open"))}</a></td>

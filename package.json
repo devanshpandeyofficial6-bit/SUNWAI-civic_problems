@@ -13,6 +13,6 @@
     "backup": "node scripts/backup.js",
     "rollback": "node scripts/rollback.js"
   },
-  "author": "Team GIT BASH — Devansh Pandey & Lakshya Agnihotri (MPEC 046)",
+  "author": "Team GIT BASH — Devansh Pandey (MPEC 046)",
   "license": "MIT"
 }

@@ -6,9 +6,9 @@
 <title>Civic News &amp; Ward Bulletins, Sunwai</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css?v=4.7">
-<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+<link rel="stylesheet" href="css/sunwai-civic.css?v=10.2">
 </head>
 <body>
 <a href="#main-content" class="skip-link" data-i18n="skip_content">Skip to main content</a>
@@ -53,6 +53,35 @@
         <p style="color:var(--slate-muted); margin:0; max-width:60ch;" data-i18n="news_sub">Official notices, maintenance advisories, and local civic updates for your ward.</p>
       </div>
 
+      <div id="news-loc-banner" class="news-loc-banner" role="region" aria-label="Location permission for local news" style="display:none;">
+        <div class="news-loc-info">
+          <div class="news-loc-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+          </div>
+          <div class="news-loc-copy">
+            <strong data-i18n="news_loc_prompt_title">See civic news for your area?</strong>
+            <span data-i18n="news_loc_prompt_desc">Allow location access to view road, water, power, and municipal updates from your locality.</span>
+          </div>
+        </div>
+        <div class="news-loc-actions">
+          <button type="button" id="news-loc-allow" class="btn btn-primary btn-sm" data-i18n="news_loc_allow">Allow location</button>
+          <button type="button" id="news-loc-dismiss" class="btn btn-secondary btn-sm" data-i18n="news_loc_not_now">Not now</button>
+        </div>
+      </div>
+
+      <div id="news-loc-pill" class="news-loc-pill" style="display:none;">
+        <div class="news-loc-pill-left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+          <span><span data-i18n="news_loc_showing">Showing news for:</span> <strong id="news-loc-label"></strong></span>
+        </div>
+        <div class="news-loc-pill-actions">
+          <button type="button" id="news-loc-update" class="btn btn-secondary btn-sm" data-i18n="news_loc_change">Update</button>
+          <button type="button" id="news-loc-clear" class="btn btn-secondary btn-sm" data-i18n="news_loc_clear">Show all wards</button>
+        </div>
+      </div>
+
+      <p id="news-loc-status" class="news-loc-status" role="status" aria-live="polite" style="display:none;"></p>
+
       <div class="news-toolbar">
         <div class="news-tabs" id="news-cat-tabs" role="tablist">
           <button type="button" class="news-tab active" data-cat="" data-i18n="news_cat_all">All</button>
@@ -63,7 +92,13 @@
           <button type="button" class="news-tab" data-cat="sanitation" data-i18n="news_cat_sanitation">Sanitation</button>
           <button type="button" class="news-tab" data-cat="general" data-i18n="news_cat_general">General</button>
         </div>
-        <select id="news-ward-filter" class="filter-input" style="max-width:220px; padding:6px 10px; font-size:0.84rem;"></select>
+        <div class="news-toolbar-right">
+          <button type="button" id="news-near-btn" class="btn btn-secondary btn-sm news-near-btn" style="display:none;">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            <span data-i18n="news_loc_near_me">Near me</span>
+          </button>
+          <select id="news-ward-filter" class="filter-input" style="max-width:220px; padding:6px 10px; font-size:0.84rem;"></select>
+        </div>
       </div>
 
       <div id="news-grid" aria-live="polite">
@@ -99,17 +134,138 @@
 <footer class="site-footer">
   <div class="container">
     <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
-    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+    <div data-i18n="footer_college">Devansh Pandey · Maharana Pratap Engineering College (046)</div>
   </div>
 </footer>
 
 <script src="js/data.js"></script>
-<script src="js/i18n.js?v=7.7"></script>
+<script src="js/i18n.js?v=9.7"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=4.7"></script>
 <script>
+const NEWS_LOC_KEY = "sunwai_news_loc";
+const NEWS_LOC_DISMISSED_KEY = "sunwai_news_loc_dismissed";
 let allNews = [];
 let activeCategory = "";
+let activeLocation = null;
+
+function readSavedLocation() {
+  try {
+    const raw = sessionStorage.getItem(NEWS_LOC_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && (parsed.locality || parsed.city)) return parsed;
+  } catch {}
+  return null;
+}
+
+function saveLocation(loc) {
+  try {
+    if (loc) sessionStorage.setItem(NEWS_LOC_KEY, JSON.stringify(loc));
+    else sessionStorage.removeItem(NEWS_LOC_KEY);
+  } catch {}
+}
+
+function formatLocLabel(loc) {
+  if (!loc) return "";
+  const parts = [loc.locality, loc.city, loc.state].filter(Boolean);
+  const uniq = parts.filter((v, i, arr) => arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i);
+  return uniq.slice(0, 2).join(", ");
+}
+
+function showLocStatus(msg) {
+  const el = document.getElementById("news-loc-status");
+  if (!el) return;
+  if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function syncLocationUi() {
+  const banner = document.getElementById("news-loc-banner");
+  const pill = document.getElementById("news-loc-pill");
+  const label = document.getElementById("news-loc-label");
+  const wardSel = document.getElementById("news-ward-filter");
+  const nearBtn = document.getElementById("news-near-btn");
+  const dismissed = sessionStorage.getItem(NEWS_LOC_DISMISSED_KEY) === "1";
+
+  if (activeLocation) {
+    if (banner) banner.style.display = "none";
+    if (pill) pill.style.display = "flex";
+    if (label) label.textContent = formatLocLabel(activeLocation);
+    if (wardSel) { wardSel.value = ""; wardSel.style.display = "none"; }
+    if (nearBtn) nearBtn.style.display = "none";
+  } else {
+    if (pill) pill.style.display = "none";
+    if (wardSel) wardSel.style.display = "";
+    if (banner) banner.style.display = dismissed ? "none" : "flex";
+    if (nearBtn) nearBtn.style.display = dismissed ? "inline-flex" : "none";
+  }
+}
+
+function requestUserLocation() {
+  showLocStatus("");
+  if (!navigator.geolocation) {
+    showLocStatus(sunwaiT("news_loc_unsupported"));
+    return;
+  }
+  const allowBtn = document.getElementById("news-loc-allow");
+  const updateBtn = document.getElementById("news-loc-update");
+  const nearBtn = document.getElementById("news-near-btn");
+  const prevAllow = allowBtn?.textContent;
+  if (allowBtn) { allowBtn.disabled = true; allowBtn.textContent = sunwaiT("news_loc_locating"); }
+  if (updateBtn) { updateBtn.disabled = true; updateBtn.textContent = sunwaiT("news_loc_locating"); }
+  if (nearBtn) nearBtn.disabled = true;
+
+  const restoreButtons = () => {
+    if (allowBtn) { allowBtn.disabled = false; allowBtn.textContent = sunwaiT("news_loc_allow") || prevAllow; }
+    if (updateBtn) { updateBtn.disabled = false; updateBtn.textContent = sunwaiT("news_loc_change"); }
+    if (nearBtn) nearBtn.disabled = false;
+  };
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      try {
+        const { latitude, longitude } = pos.coords;
+        const r = await sunwaiFetch(`/api/geo/reverse?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
+        if (r.status === 400) {
+          showLocStatus(sunwaiT("news_loc_outside"));
+          restoreButtons();
+          return;
+        }
+        if (!r.ok) throw new Error("Reverse lookup failed");
+        const geo = await r.json();
+        const loc = {
+          locality: geo.locality || geo.road || "",
+          city: geo.city || geo.district || "",
+          state: geo.state || "",
+          pincode: geo.pincode || "",
+        };
+        if (!loc.locality && !loc.city) throw new Error("Empty locality");
+        activeLocation = loc;
+        saveLocation(loc);
+        sessionStorage.removeItem(NEWS_LOC_DISMISSED_KEY);
+        syncLocationUi();
+        await loadNews();
+      } catch {
+        showLocStatus(sunwaiT("news_loc_error"));
+      } finally {
+        restoreButtons();
+      }
+    },
+    (err) => {
+      restoreButtons();
+      if (err && err.code === 1) {
+        sessionStorage.setItem(NEWS_LOC_DISMISSED_KEY, "1");
+        syncLocationUi();
+        showLocStatus(sunwaiT("news_loc_denied"));
+      } else {
+        showLocStatus(sunwaiT("news_loc_error"));
+      }
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+  );
+}
 
 function populateWardSelect() {
   const sel = document.getElementById("news-ward-filter");
@@ -177,7 +333,12 @@ function closeNewsModal() { document.getElementById("news-modal").style.display 
 async function loadNews() {
   const ward = document.getElementById("news-ward-filter").value;
   const qs = new URLSearchParams({ limit: "24", lang: sunwaiGetLang() });
-  if (ward) qs.set("ward", ward);
+  if (activeLocation && !ward) {
+    if (activeLocation.locality) qs.set("locality", activeLocation.locality);
+    if (activeLocation.city) qs.set("city", activeLocation.city);
+  } else if (ward) {
+    qs.set("ward", ward);
+  }
   if (activeCategory) qs.set("category", activeCategory);
   try {
     const res = await sunwaiFetch(`/api/news?${qs.toString()}`);
@@ -185,7 +346,11 @@ async function loadNews() {
     const payload = await res.json();
     allNews = payload.news || [];
     const noteEl = document.querySelector(".news-sample-note");
-    if (noteEl) noteEl.textContent = sunwaiT(payload.sourceMode === "offline" ? "news_offline_note" : "news_sample_note");
+    if (noteEl) {
+      noteEl.textContent = payload.sourceMode === "offline"
+        ? sunwaiT("news_offline_note")
+        : sunwaiT(activeLocation && !ward ? "news_loc_note" : "news_sample_note");
+    }
     renderNews();
   } catch {
     allNews = [];
@@ -196,7 +361,29 @@ async function loadNews() {
 document.addEventListener("DOMContentLoaded", () => {
   populateWardSelect();
   const initialWard = new URLSearchParams(window.location.search).get("ward");
-  if (initialWard) document.getElementById("news-ward-filter").value = initialWard;
+  if (initialWard) {
+    document.getElementById("news-ward-filter").value = initialWard;
+    activeLocation = null;
+  } else {
+    activeLocation = readSavedLocation();
+  }
+  syncLocationUi();
+
+  document.getElementById("news-loc-allow")?.addEventListener("click", requestUserLocation);
+  document.getElementById("news-loc-update")?.addEventListener("click", requestUserLocation);
+  document.getElementById("news-near-btn")?.addEventListener("click", requestUserLocation);
+  document.getElementById("news-loc-dismiss")?.addEventListener("click", () => {
+    sessionStorage.setItem(NEWS_LOC_DISMISSED_KEY, "1");
+    syncLocationUi();
+  });
+  document.getElementById("news-loc-clear")?.addEventListener("click", () => {
+    activeLocation = null;
+    saveLocation(null);
+    showLocStatus("");
+    syncLocationUi();
+    loadNews();
+  });
+
   document.getElementById("news-ward-filter").addEventListener("change", loadNews);
   document.querySelectorAll("#news-cat-tabs .news-tab").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -211,6 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("sunwai:langchange", () => {
   populateWardSelect();
+  syncLocationUi();
   loadNews();
 });
 </script>

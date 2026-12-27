@@ -2,7 +2,7 @@
 
 /**
  * SUNWAI v2.0 — Hardened, Scalable, Observable Civic Accountability Server
- * Team GIT BASH — Devansh Pandey & Lakshya Agnihotri (MPEC 046)
+ * Team GIT BASH — Devansh Pandey (MPEC 046)
  *
  * Zero external dependencies — Node.js v24 built-ins only:
  *   node:sqlite (WAL), crypto.argon2Sync (Argon2id), zlib (Brotli/Gzip),
@@ -146,7 +146,7 @@ async function translateToEnglish(rawText, forceLang = 'auto') {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -220,7 +220,7 @@ async function readHandwrittenLetterWithGemini(dataUrl) {
   const base64Data = m[2];
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 14000);
+  const timer = setTimeout(() => controller.abort(), 8500);
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -246,8 +246,9 @@ async function readHandwrittenLetterWithGemini(dataUrl) {
     if (!res.ok) throw new Error(`Gemini OCR returned ${res.status}`);
     const data = await res.json();
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-    const parsed = JSON.parse(cleaned);
+    const jsonMatch = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim().match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Gemini OCR returned non-JSON');
+    const parsed = JSON.parse(jsonMatch[0]);
     return {
       mode: 'gemini_vision',
       detectedLang: ['hi', 'en', 'mixed'].includes(parsed.detectedLang) ? parsed.detectedLang : (/[\u0900-\u097F]/.test(parsed.originalText || '') ? 'hi' : 'en'),
@@ -269,6 +270,7 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
@@ -347,39 +349,279 @@ function buildCategoryBreakdown(description) {
   };
 }
 
-async function classifyWithServerAi(description) {
-  const fallback = () => buildCategoryBreakdown(description);
+const SEVERITY_BY_CATEGORY = {
+  water_leak: 'critical',
+  garbage: 'high',
+  pothole: 'high',
+  infra: 'high',
+  streetlight: 'medium',
+};
 
-  if (!config.aiVisionApiKey || !config.aiVisionApiUrl) {
-    return fallback();
-  }
-  return aiBreaker.execute(async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    try {
-      const res = await fetch(config.aiVisionApiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.aiVisionApiKey}`,
-        },
-        body: JSON.stringify({ description }),
-        signal: controller.signal,
-      });
-      if (!res.ok) throw new Error(`AI API returned ${res.status}`);
-      const data = await res.json();
-      const base = fallback();
-      return {
-        category: security.VALID_CATEGORIES.has(data.category) ? data.category : base.category,
-        confidence: Number(data.confidence) || base.confidence,
-        severity: security.VALID_SEVERITIES.has(data.severity) ? data.severity : base.severity,
-        source: 'vision_api',
-        breakdown: Array.isArray(data.breakdown) && data.breakdown.length ? data.breakdown : base.breakdown,
-      };
-    } finally {
-      clearTimeout(timer);
+function normalizeBreakdownList(rawList) {
+  const validCats = ['pothole', 'streetlight', 'garbage', 'water_leak', 'infra'];
+  const map = new Map();
+  for (const item of (Array.isArray(rawList) ? rawList : [])) {
+    if (item && validCats.includes(item.category)) {
+      map.set(item.category, Math.max(0, Number(item.percent) || 0));
     }
-  }, fallback);
+  }
+  const vals = validCats.map(c => map.get(c) || 0);
+  const sum = vals.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return null;
+  const exact = vals.map(v => (v / sum) * 100);
+  const floored = exact.map(x => Math.floor(x));
+  let rem = 100 - floored.reduce((a, b) => a + b, 0);
+  exact
+    .map((x, i) => ({ i, frac: x - floored[i] }))
+    .sort((a, b) => b.frac - a.frac)
+    .slice(0, Math.max(0, rem))
+    .forEach(({ i }) => { floored[i] += 1; });
+  const breakdown = validCats.map((category, i) => ({ category, percent: floored[i] }));
+  breakdown.sort((a, b) => b.percent - a.percent);
+  return breakdown;
+}
+
+const { spawn } = require('child_process');
+let clipWorker = null;
+let clipWorkerReady = false;
+let clipWorkerReadyPromise = null;
+let clipReqSeq = 0;
+const clipPending = new Map();
+let clipStdoutBuf = '';
+
+function resetClipWorker() {
+  clipWorkerReady = false;
+  clipWorkerReadyPromise = null;
+  for (const [, pending] of clipPending) {
+    clearTimeout(pending.timer);
+    pending.reject(new Error('CLIP worker exited'));
+  }
+  clipPending.clear();
+  clipWorker = null;
+  clipStdoutBuf = '';
+}
+
+function ensureClipWorker() {
+  if (clipWorker && clipWorkerReadyPromise) return clipWorkerReadyPromise;
+  const scriptPath = path.join(__dirname, 'scripts', 'image_classify.py');
+  const env = { ...process.env, KMP_DUPLICATE_LIB_OK: 'TRUE', HF_HUB_DISABLE_SYMLINKS_WARNING: '1', HF_HUB_DISABLE_XET: '1' };
+  if (OCR_CACHE_DIR) {
+    env.SUNWAI_OCR_CACHE_DIR = OCR_CACHE_DIR;
+    env.HF_HOME = path.join(OCR_CACHE_DIR, 'huggingface');
+  }
+  clipWorker = spawn('python', [scriptPath, '--serve'], { windowsHide: true, env });
+  clipStdoutBuf = '';
+  clipWorkerReadyPromise = new Promise((resolve, reject) => {
+    const startTimer = setTimeout(() => reject(new Error('CLIP worker start timeout')), 55000);
+    clipWorker.stdout.on('data', (chunk) => {
+      clipStdoutBuf += chunk.toString('utf8');
+      let nl;
+      while ((nl = clipStdoutBuf.indexOf('\n')) !== -1) {
+        const line = clipStdoutBuf.slice(0, nl).trim();
+        clipStdoutBuf = clipStdoutBuf.slice(nl + 1);
+        if (!line) continue;
+        let parsed;
+        try { parsed = JSON.parse(line); } catch { continue; }
+        if (!clipWorkerReady && typeof parsed.ready === 'boolean') {
+          clearTimeout(startTimer);
+          if (parsed.ready) {
+            clipWorkerReady = true;
+            logger.info('Local CLIP vision worker ready', { model: parsed.model });
+            resolve();
+          } else {
+            reject(new Error(parsed.error || 'CLIP worker failed to load'));
+          }
+          continue;
+        }
+        if (parsed.id && clipPending.has(parsed.id)) {
+          const p = clipPending.get(parsed.id);
+          clipPending.delete(parsed.id);
+          clearTimeout(p.timer);
+          if (parsed.ok) p.resolve(parsed);
+          else p.reject(new Error(parsed.error || 'CLIP classify failed'));
+        }
+      }
+    });
+    clipWorker.on('error', (err) => { clearTimeout(startTimer); resetClipWorker(); reject(err); });
+    clipWorker.on('exit', () => { clearTimeout(startTimer); resetClipWorker(); });
+  });
+  return clipWorkerReadyPromise;
+}
+
+async function runLocalClipClassifier(imageDataUrl, description = '') {
+  const m = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(imageDataUrl || ''));
+  if (!m) throw new Error('Invalid image format.');
+  const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+  const tmpDir = OCR_CACHE_DIR ? path.join(OCR_CACHE_DIR, 'tmp') : os.tmpdir();
+  try { fs.mkdirSync(tmpDir, { recursive: true }); } catch {}
+  const tmpFile = path.join(tmpDir, `sunwai-clip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`);
+  fs.writeFileSync(tmpFile, Buffer.from(m[2], 'base64'));
+  try {
+    await ensureClipWorker();
+    const id = ++clipReqSeq;
+    const parsed = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        clipPending.delete(id);
+        reject(new Error('CLIP classify timeout'));
+      }, 20000);
+      clipPending.set(id, { resolve, reject, timer });
+      clipWorker.stdin.write(JSON.stringify({ id, path: tmpFile, description: String(description || '').slice(0, 240) }) + '\n');
+    });
+    const breakdown = parsed.isCivicIssue === false ? [] : normalizeBreakdownList(parsed.breakdown);
+    if (parsed.isCivicIssue === false) {
+      return {
+        isCivicIssue: false,
+        category: null,
+        confidence: 0,
+        severity: null,
+        nonCivicReason: parsed.nonCivicReason || 'document_or_unrelated',
+        source: 'local_clip',
+        breakdown: [],
+      };
+    }
+    if (!breakdown) throw new Error('Empty local classification');
+    const top = breakdown[0];
+    return {
+      isCivicIssue: true,
+      category: top.category,
+      confidence: top.percent,
+      severity: SEVERITY_BY_CATEGORY[top.category] || 'medium',
+      source: 'local_clip',
+      breakdown,
+    };
+  } finally {
+    try { fs.unlinkSync(tmpFile); } catch {}
+  }
+}
+
+async function classifyImageWithGemini(imageDataUrl, description = '') {
+  const m = /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(imageDataUrl || ''));
+  if (!m) throw new Error('Invalid image data URL');
+  const mimeType = m[1] === 'image/jpg' ? 'image/jpeg' : m[1];
+  const base64Data = m[2];
+  const model = config.geminiModel || 'gemini-2.5-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
+  const prompt = [
+    'You are classifying a civic grievance photograph for a municipal reporting portal.',
+    'First decide if this image actually shows an outdoor civic street/utility issue (not a document, letter, screenshot, ID card, or unrelated indoor photo).',
+    'If it is NOT a civic issue, respond ONLY with: {"isCivicIssue":false,"nonCivicReason":"document_or_unrelated","breakdown":[]}',
+    'Otherwise assign percentage likelihoods summing to EXACTLY 100 across these 5 categories:',
+    '- pothole (road potholes, craters, cracked asphalt)',
+    '- streetlight (unlit/broken street lamp poles)',
+    '- garbage (garbage piles, overflowing bins, street litter)',
+    '- water_leak (leaking pipes, waterlogging, sewage overflow)',
+    '- infra (broken footpath, open manhole, damaged wall/slab/drain)',
+    description ? `Citizen note (secondary context): ${String(description).slice(0, 240)}` : '',
+    'Respond with STRICT JSON only: {"isCivicIssue":true,"category":"pothole","breakdown":[{"category":"pothole","percent":70},{"category":"water_leak","percent":10},{"category":"infra","percent":10},{"category":"garbage","percent":5},{"category":"streetlight","percent":5}]}',
+  ].filter(Boolean).join('\n');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: mimeType, data: base64Data } },
+          ],
+        }],
+        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Gemini Vision HTTP ${res.status}`);
+    const payload = await res.json();
+    const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Gemini returned non-JSON');
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (parsed.isCivicIssue === false) {
+      return {
+        isCivicIssue: false,
+        category: null,
+        confidence: 0,
+        severity: null,
+        nonCivicReason: parsed.nonCivicReason || 'document_or_unrelated',
+        source: 'vision_api',
+        breakdown: [],
+      };
+    }
+    const breakdown = normalizeBreakdownList(parsed.breakdown);
+    if (!breakdown) throw new Error('Gemini returned empty breakdown');
+    const top = breakdown[0];
+    return {
+      isCivicIssue: true,
+      category: top.category,
+      confidence: top.percent,
+      severity: SEVERITY_BY_CATEGORY[top.category] || 'medium',
+      source: 'vision_api',
+      breakdown,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function classifyWithServerAi(description, imageDataUrl = '') {
+  const textFallback = () => buildCategoryBreakdown(description);
+  const hasImage = typeof imageDataUrl === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,/.test(imageDataUrl);
+
+  // 1st Priority: External Vision API (Gemini Vision or custom endpoint strictly on server)
+  if (hasImage && config.geminiApiKey) {
+    try {
+      return await aiBreaker.execute(() => classifyImageWithGemini(imageDataUrl, description));
+    } catch (err) {
+      logger.warn('External Gemini Vision failed; falling back to local CLIP', { error: err.message });
+    }
+  } else if (config.aiVisionApiKey && config.aiVisionApiUrl) {
+    try {
+      return await aiBreaker.execute(async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        try {
+          const res = await fetch(config.aiVisionApiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${config.aiVisionApiKey}`,
+            },
+            body: JSON.stringify(hasImage ? { description, image: imageDataUrl } : { description }),
+            signal: controller.signal,
+          });
+          if (!res.ok) throw new Error(`AI API returned ${res.status}`);
+          const data = await res.json();
+          const breakdown = normalizeBreakdownList(data.breakdown);
+          const base = textFallback();
+          return {
+            category: security.VALID_CATEGORIES.has(data.category) ? data.category : (breakdown ? breakdown[0].category : base.category),
+            confidence: Number(data.confidence) || (breakdown ? breakdown[0].percent : base.confidence),
+            severity: security.VALID_SEVERITIES.has(data.severity) ? data.severity : base.severity,
+            source: 'vision_api',
+            breakdown: breakdown || base.breakdown,
+          };
+        } finally {
+          clearTimeout(timer);
+        }
+      });
+    } catch (err) {
+      logger.warn('External Vision API failed; falling back to local CLIP', { error: err.message });
+    }
+  }
+
+  // 2nd Priority (Offline / No key fallback): Local zero-shot CLIP vision model on D:\sunwai-ocr-cache
+  if (hasImage) {
+    try {
+      return await runLocalClipClassifier(imageDataUrl, description);
+    } catch (err) {
+      logger.warn('Local CLIP classifier failed; falling back to text heuristic', { error: err.message });
+    }
+  }
+
+  // 3rd Priority: Instant text keyword heuristic
+  return textFallback();
 }
 
 // =========================================================
@@ -615,16 +857,20 @@ async function handleApi(req, res, parsedUrl, span) {
     const search = parsedUrl.searchParams.get('search') || '';
     const page = parsedUrl.searchParams.get('page') || '1';
     const limit = parsedUrl.searchParams.get('limit') || '6';
-    const cacheKey = `complaints:${ward}:${category}:${status}:${search.toLowerCase()}:${page}:${limit}`;
+    const isStaff = Boolean(user && security.hasRole(user, ['commissioner', 'ward_admin', 'field_worker']));
 
-    const cached = await cache.get(cacheKey);
-    if (cached) {
-      return sendJson(req, res, 200, cached, { 'X-Cache': 'HIT', 'X-Cache-Backend': cache.stats().backend });
+    // Only cache public (anonymized) responses; staff view includes private reporter verification info
+    const cacheKey = `complaints:${ward}:${category}:${status}:${search.toLowerCase()}:${page}:${limit}`;
+    if (!isStaff) {
+      const cached = await cache.get(cacheKey);
+      if (cached) {
+        return sendJson(req, res, 200, cached, { 'X-Cache': 'HIT', 'X-Cache-Backend': cache.stats().backend });
+      }
     }
-    const result = db.listComplaints({ ward, category, status, search, page, limit });
+    const result = db.listComplaints({ ward, category, status, search, page, limit, includePrivate: isStaff });
     const payload = { success: true, count: result.complaints.length, ...result };
-    await cache.set(cacheKey, payload, 15);
-    return sendJson(req, res, 200, payload, { 'X-Cache': 'MISS', 'X-Cache-Backend': cache.stats().backend });
+    if (!isStaff) await cache.set(cacheKey, payload, 15);
+    return sendJson(req, res, 200, payload, { 'X-Cache': isStaff ? 'BYPASS' : 'MISS', 'X-Cache-Backend': cache.stats().backend });
   }
 
   if (pathname === '/api/complaints' && method === 'POST') {
@@ -644,12 +890,43 @@ async function handleApi(req, res, parsedUrl, span) {
     }
 
     const body = await parseBody(req);
+
+    // Privacy-safe anti-fake-report validation: validate Aadhaar Verhoeff checksum, NEVER store raw 12 digits
+    const reporterName = security.cleanText(body.reporterName || '', 80);
+    const reporterMobile = security.cleanText(body.reporterMobile || '', 20);
+    const rawAadhaar = String(body.aadhaar || body.reporterAadhaar || '').trim();
+    let reporterAadhaarMasked = null;
+    let reporterAadhaarHash = null;
+
+    if (body.requireVerification || rawAadhaar) {
+      if (!reporterName || reporterName.length < 2) {
+        return sendJson(req, res, 400, { success: false, error: 'Please enter your full name for verification.' });
+      }
+      if (!security.isValidAadhaar(rawAadhaar)) {
+        return sendJson(req, res, 400, { success: false, error: 'Please enter a valid 12-digit Aadhaar number.' });
+      }
+      reporterAadhaarMasked = security.maskAadhaar(rawAadhaar);
+      reporterAadhaarHash = security.hashAadhaar(rawAadhaar);
+    }
+    if (reporterMobile && !security.isValidIndianMobile(reporterMobile)) {
+      return sendJson(req, res, 400, { success: false, error: 'Please enter a valid 10-digit Indian mobile number.' });
+    }
+
     const aiResult = body.category && security.VALID_CATEGORIES.has(body.category)
       ? { category: body.category, confidence: Number(body.aiConfidence) || 94.2, severity: body.severity || 'high' }
       : await classifyWithServerAi(body.description || body.title);
 
+    // Strip raw Aadhaar before passing to DB or caching!
+    const safeBody = { ...body };
+    delete safeBody.aadhaar;
+    delete safeBody.reporterAadhaar;
+
     const { complaint, nearbyDuplicates } = db.createComplaint({
-      ...body,
+      ...safeBody,
+      reporterName,
+      reporterMobile,
+      reporterAadhaarMasked,
+      reporterAadhaarHash,
       category: aiResult.category,
       aiConfidence: aiResult.confidence,
       severity: security.VALID_SEVERITIES.has(body.severity) ? body.severity : aiResult.severity,
@@ -736,16 +1013,19 @@ async function handleApi(req, res, parsedUrl, span) {
   const singleMatch = pathname.match(/^\/api\/complaints\/(SNW-[A-Z0-9]{4,8})$/i);
   if (singleMatch && method === 'GET') {
     const id = singleMatch[1].toUpperCase();
+    const isStaff = Boolean(user && security.hasRole(user, ['commissioner', 'ward_admin', 'field_worker']));
     const cacheKey = `complaint:${id}`;
-    const hit = await cache.get(cacheKey);
-    if (hit) {
-      return sendJson(req, res, 200, hit, { 'X-Cache': 'HIT', 'X-Cache-Backend': cache.stats().backend });
+    if (!isStaff) {
+      const hit = await cache.get(cacheKey);
+      if (hit) {
+        return sendJson(req, res, 200, hit, { 'X-Cache': 'HIT', 'X-Cache-Backend': cache.stats().backend });
+      }
     }
-    const complaint = db.getComplaintById(id);
+    const complaint = db.getComplaintById(id, { includePrivate: isStaff });
     if (!complaint) return sendJson(req, res, 404, { success: false, error: 'Complaint not found.' });
     const payload = { success: true, complaint };
-    await cache.set(cacheKey, payload, 20);
-    return sendJson(req, res, 200, payload, { 'X-Cache': 'MISS', 'X-Cache-Backend': cache.stats().backend });
+    if (!isStaff) await cache.set(cacheKey, payload, 20);
+    return sendJson(req, res, 200, payload, { 'X-Cache': isStaff ? 'BYPASS' : 'MISS', 'X-Cache-Backend': cache.stats().backend });
   }
 
   // Stats, Hotspots & AI Classify preview
@@ -776,9 +1056,285 @@ async function handleApi(req, res, parsedUrl, span) {
   }
 
   if (pathname === '/api/ai/classify' && method === 'POST') {
-    const body = await parseBody(req);
-    const result = await classifyWithServerAi(security.cleanText(body.description || '', 500));
+    const body = await parseBody(req, 4 * 1024 * 1024);
+    const imgData = typeof body.image === 'string' && body.image.length < 3.5 * 1024 * 1024 ? body.image : '';
+    const result = await classifyWithServerAi(security.cleanText(body.description || '', 500), imgData);
     return sendJson(req, res, 200, { success: true, ...result });
+  }
+
+  // All-India Location Search (OpenStreetMap Nominatim proxy, cached 10 min)
+  if (pathname === '/api/geo/search' && method === 'GET') {
+    const q = security.cleanText(parsedUrl.searchParams.get('q') || '', 120);
+    if (q.length < 2) return sendJson(req, res, 200, { success: true, results: [] });
+    const cacheKey = `geo:search:${q.toLowerCase()}`;
+    const hit = await cache.get(cacheKey);
+    if (hit) return sendJson(req, res, 200, hit, { 'X-Cache': 'HIT' });
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&addressdetails=1&limit=6&q=${encodeURIComponent(q)}`;
+      const r = await fetch(url, {
+        headers: { 'User-Agent': 'SunwaiCivicPortal/2.0 (india-civic-reporting)', 'Accept-Language': 'en' },
+        signal: controller.signal,
+      });
+      if (!r.ok) throw new Error(`Nominatim HTTP ${r.status}`);
+      const raw = await r.json();
+      const results = (Array.isArray(raw) ? raw : []).map(item => {
+        const a = item.address || {};
+        const locality = a.neighbourhood || a.suburb || a.city_district || a.town || a.village || a.hamlet || '';
+        const city = a.city || a.town || a.municipality || a.county || a.state_district || '';
+        const state = a.state || '';
+        const pincode = /^[0-9]{6}$/.test(String(a.postcode || '').trim()) ? String(a.postcode).trim() : '';
+        return {
+          lat: Number(item.lat),
+          lng: Number(item.lon),
+          displayName: item.display_name || [locality, city, state].filter(Boolean).join(', '),
+          locality,
+          city,
+          district: a.state_district || a.county || '',
+          state,
+          pincode,
+        };
+      }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lng));
+      const payload = { success: true, results };
+      await cache.set(cacheKey, payload, 600);
+      return sendJson(req, res, 200, payload, { 'X-Cache': 'MISS' });
+    } catch (err) {
+      logger.warn('All-India geo search failed', { error: err.message });
+      return sendJson(req, res, 200, { success: true, results: [], offline: true });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+async function estimateWardWithGemini({ lat, lng, road, locality, city, district, state, pincode, imageDataUrl = '' }) {
+  if (!config.geminiApiKey) return null;
+  const model = config.geminiModel || 'gemini-2.5-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
+  const hasImage = typeof imageDataUrl === 'string' && /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(imageDataUrl);
+  const parts = [{
+    text: [
+      'Identify the official Indian municipal corporation / Nagar Nigam / Nagar Palika ward number and name for this location.',
+      `Coordinates: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`,
+      road ? `Road: ${road}` : '',
+      locality ? `Locality: ${locality}` : '',
+      city ? `City: ${city}` : '',
+      district ? `District: ${district}` : '',
+      state ? `State: ${state}` : '',
+      pincode ? `PIN: ${pincode}` : '',
+      hasImage ? 'Also inspect the attached photo for any visible ward number signboard, street name plaque, or landmark.' : '',
+      'If uncertain, return empty wardLabel. Respond with STRICT JSON only: {"wardLabel":"Ward 74, Kidwai Nagar","basis":"official_lookup"|"photo_sign","confidence":"high"|"medium"|"low"}',
+    ].filter(Boolean).join('\n'),
+  }];
+  if (hasImage) {
+    parts.push({ inline_data: { mime_type: hasImage[1] === 'image/jpg' ? 'image/jpeg' : hasImage[1], data: hasImage[2] } });
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.1 },
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const payload = await res.json();
+    const rawText = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    const jsonMatch = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+    const parsed = JSON.parse(jsonMatch[0]);
+    const label = security.cleanText(parsed.wardLabel || '', 120);
+    if (!label) return null;
+    return {
+      wardLabel: label,
+      basis: parsed.basis === 'photo_sign' ? 'photo_sign' : 'official_lookup',
+      confidence: ['high', 'medium', 'low'].includes(parsed.confidence) ? parsed.confidence : 'medium',
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
+  const rLat = lat.toFixed(4);
+  const rLng = lng.toFixed(4);
+  const hasImage = typeof imageDataUrl === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,/.test(imageDataUrl);
+  const cacheKey = hasImage ? null : `geo:rev:${rLat}:${rLng}`;
+  if (cacheKey) {
+    const hit = await cache.get(cacheKey);
+    if (hit) return { payload: hit, cacheStatus: 'HIT' };
+  }
+
+  const nomPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${rLat}&lon=${rLng}&zoom=18&addressdetails=1`;
+      const r = await fetch(url, {
+        headers: { 'User-Agent': 'SunwaiCivicPortal/2.0 (india-civic-reporting)', 'Accept-Language': 'en' },
+        signal: controller.signal,
+      });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+
+  const overpassPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const q = `[out:json][timeout:4];is_in(${rLat},${rLng});area._[boundary=administrative];out tags;`;
+      const r = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'SunwaiCivicPortal/2.0 (india-civic-reporting)',
+        },
+        body: `data=${encodeURIComponent(q)}`,
+        signal: controller.signal,
+      });
+      if (!r.ok) return null;
+      const j = await r.json();
+      const elems = Array.isArray(j.elements) ? j.elements : [];
+      const ranked = elems
+        .map(el => ({ id: el.id, lvl: Number(el.tags?.admin_level) || 0, name: el.tags?.name || '', ref: el.tags?.ref || '' }))
+        .filter(x => x.lvl >= 8 && x.lvl <= 11 && x.name)
+        .sort((a, b) => b.lvl - a.lvl);
+      const best = ranked.find(x => x.lvl >= 9) || ranked[0] || null;
+      if (!best) return null;
+
+      let boundary = null;
+      if (best.lvl >= 9 && best.id > 3600000000) {
+        const relId = best.id - 3600000000;
+        const pCtrl = new AbortController();
+        const pTimer = setTimeout(() => pCtrl.abort(), 3800);
+        try {
+          const pq = `[out:json][timeout:3];relation(${relId});out geom;`;
+          const pr = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+              'User-Agent': 'SunwaiCivicPortal/2.0 (india-civic-reporting)',
+            },
+            body: `data=${encodeURIComponent(pq)}`,
+            signal: pCtrl.signal,
+          });
+          if (pr.ok) {
+            const pj = await pr.json();
+            const rel = (pj.elements || [])[0];
+            const outerWays = (rel?.members || [])
+              .filter(m => m.type === 'way' && m.role === 'outer' && Array.isArray(m.geometry) && m.geometry.length >= 2)
+              .map(m => {
+                const step = Math.max(1, Math.floor(m.geometry.length / 48));
+                return m.geometry.filter((_, idx) => idx % step === 0 || idx === m.geometry.length - 1).map(pt => [pt.lat, pt.lon]);
+              });
+            if (outerWays.length) boundary = outerWays;
+          }
+        } catch {} finally {
+          clearTimeout(pTimer);
+        }
+      }
+      return { ...best, boundary };
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+
+  const [nom, osmWard] = await Promise.all([nomPromise, overpassPromise]);
+  const a = nom?.address || {};
+  const road = a.road || a.pedestrian || '';
+  const locality = a.neighbourhood || a.suburb || a.city_district || a.residential || a.hamlet || a.village || '';
+  const city = a.city || a.town || a.municipality || a.county || a.state_district || '';
+  const district = a.state_district || a.county || '';
+  const state = a.state || '';
+  const pincode = /^[0-9]{6}$/.test(String(a.postcode || '').trim()) ? String(a.postcode).trim() : '';
+  const address = nom?.display_name || '';
+
+  let detectedWard = '';
+  let wardDetectedFromBoundary = false;
+  let wardSource = null;
+  let wardConfidence = null;
+
+  // 1st Priority: Live geofence boundary polygon from OpenStreetMap
+  if (osmWard && osmWard.lvl >= 9) {
+    detectedWard = osmWard.ref && !osmWard.name.includes(osmWard.ref)
+      ? `Ward ${osmWard.ref}, ${osmWard.name}`
+      : osmWard.name;
+    wardDetectedFromBoundary = true;
+    wardSource = 'boundary';
+    wardConfidence = 'high';
+  } else if (a.quarter && /ward/i.test(a.quarter)) {
+    detectedWard = a.quarter;
+    wardDetectedFromBoundary = true;
+    wardSource = 'boundary';
+    wardConfidence = 'high';
+  }
+
+  // 2nd Priority: External Vision / grounded AI lookup when boundary isn't mapped OR photo can confirm signage
+  if ((!wardDetectedFromBoundary || hasImage) && config.geminiApiKey) {
+    const aiWard = await aiBreaker.execute(() => estimateWardWithGemini({
+      lat, lng, road, locality, city, district, state, pincode, imageDataUrl,
+    }), () => null);
+    if (aiWard && (!wardDetectedFromBoundary || aiWard.basis === 'photo_sign')) {
+      detectedWard = aiWard.wardLabel;
+      wardSource = aiWard.basis === 'photo_sign' ? 'vision_sign' : 'ai_lookup';
+      wardConfidence = aiWard.confidence;
+    }
+  }
+
+  const payload = {
+    success: true,
+    lat,
+    lng,
+    road,
+    locality,
+    city,
+    district,
+    state,
+    pincode,
+    address,
+    detectedWard,
+    wardLevel: osmWard?.lvl || null,
+    wardBoundary: osmWard?.boundary || null,
+    wardDetectedFromBoundary,
+    wardSource,
+    wardConfidence,
+    geoSource: wardDetectedFromBoundary ? 'overpass' : nom ? 'nominatim' : 'gps',
+  };
+  if (cacheKey) await cache.set(cacheKey, payload, 1800);
+  return { payload, cacheStatus: 'MISS' };
+}
+
+  if (pathname === '/api/geo/reverse' && (method === 'GET' || method === 'POST')) {
+    let lat, lng, imageDataUrl = '';
+    if (method === 'POST') {
+      const body = await parseBody(req);
+      lat = Number(body.lat);
+      lng = Number(body.lng);
+      imageDataUrl = typeof body.image === 'string' && body.image.length < 3.5 * 1024 * 1024 ? body.image : '';
+    } else {
+      lat = Number(parsedUrl.searchParams.get('lat'));
+      lng = Number(parsedUrl.searchParams.get('lng'));
+    }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 5 || lat > 38.5 || lng < 67 || lng > 98.5) {
+      return sendJson(req, res, 400, { success: false, error: 'Coordinates outside India.' });
+    }
+    const { payload, cacheStatus } = await resolveGeoReverse({ lat, lng, imageDataUrl });
+    return sendJson(req, res, 200, payload, { 'X-Cache': cacheStatus });
   }
 
   // Public capability check for Letter Reader UI (never exposes any secret key)
@@ -813,10 +1369,10 @@ async function handleApi(req, res, parsedUrl, span) {
     // 1. Best option: Gemini Vision multimodal AI if GEMINI_API_KEY is configured in .env
     if (config.geminiApiKey) {
       try {
-        const result = await readHandwrittenLetterWithGemini(dataUrl);
+        const result = await aiBreaker.execute(() => readHandwrittenLetterWithGemini(dataUrl));
         return sendJson(req, res, 200, { success: true, ...result });
       } catch (err) {
-        logger.warn('Gemini OCR failed, trying local EasyOCR', { error: err.message });
+        logger.warn('Gemini OCR failed or timed out, falling back to local OCR', { error: err.message });
       }
     }
 
@@ -869,12 +1425,18 @@ async function handleApi(req, res, parsedUrl, span) {
   // Real Live Civic News (Google News RSS) + Officer-Published Official Notices
   if (pathname === '/api/news' && method === 'GET') {
     const ward = parsedUrl.searchParams.get('ward') || '';
+    const locality = security.cleanText(parsedUrl.searchParams.get('locality') || '', 80);
+    const city = security.cleanText(parsedUrl.searchParams.get('city') || '', 80);
     const category = parsedUrl.searchParams.get('category') || '';
     const lang = parsedUrl.searchParams.get('lang') === 'hi' ? 'hi' : 'en';
     const limit = Math.min(30, Math.max(1, Number.parseInt(parsedUrl.searchParams.get('limit') || '12', 10) || 12));
 
-    const officialNotices = db.listNews({ ward, category, limit: 10 }).map(n => ({ ...n, isLive: false, url: null }));
-    const live = await newsFeed.fetchLiveNews({ ward, lang, limit: 24 });
+    const hasCustomLocation = Boolean(locality || city) && !ward;
+    const isLucknow = !hasCustomLocation || /lucknow/i.test(`${locality} ${city}`);
+    const officialNotices = isLucknow
+      ? db.listNews({ ward, category, limit: 10 }).map(n => ({ ...n, isLive: false, url: null }))
+      : [];
+    const live = await newsFeed.fetchLiveNews({ ward, locality, city, lang, limit: 24 });
     let liveItems = live.items || [];
     if (category) {
       liveItems = liveItems.filter(n => n.category === category);
@@ -890,6 +1452,7 @@ async function handleApi(req, res, parsedUrl, span) {
         sourceMode: live.sourceMode,
         feedProvider: live.feedProvider,
         fetchedAt: live.fetchedAt,
+        location: hasCustomLocation ? { locality, city } : null,
         count: merged.length,
         news: merged,
       },
@@ -1026,13 +1589,55 @@ function handleStatic(req, res, pathname) {
     return;
   }
 
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.mp4') {
+    fs.stat(filePath, (statErr, stats) => {
+      if (statErr || !stats.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('404 Not Found');
+        return;
+      }
+      const total = stats.size;
+      const range = req.headers.range;
+      const baseHeaders = {
+        'Content-Type': 'video/mp4',
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'public, max-age=86400',
+      };
+      if (range) {
+        const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+        if (!m) {
+          res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+          res.end();
+          return;
+        }
+        const start = m[1] === '' ? 0 : parseInt(m[1], 10);
+        const end = m[2] === '' ? total - 1 : Math.min(total - 1, parseInt(m[2], 10));
+        if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= total) {
+          res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+          res.end();
+          return;
+        }
+        res.writeHead(206, {
+          ...baseHeaders,
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Content-Length': (end - start) + 1,
+        });
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+      } else {
+        res.writeHead(200, { ...baseHeaders, 'Content-Length': total });
+        fs.createReadStream(filePath).pipe(res);
+      }
+    });
+    return;
+  }
+
   fs.readFile(filePath, (err, content) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 Not Found');
       return;
     }
-    const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const etag = `"${require('crypto').createHash('sha1').update(content).digest('hex').slice(0, 16)}"`;
     if (req.headers['if-none-match'] === etag) {
@@ -1068,14 +1673,17 @@ function createServer() {
     res.setHeader('X-Trace-Id', span.traceId);
     res.setHeader('traceparent', span.traceparent);
 
-    // Per-request timeout protection (longer 145s budget for local cursive TrOCR, 8s for normal APIs)
+    // Per-request timeout protection (longer budget for local OCR / CLIP / geo boundary lookup)
     const isOcrRoute = parsedUrl.pathname === '/api/ocr/letter';
+    const isClassifyRoute = parsedUrl.pathname === '/api/ai/classify';
+    const isGeoRoute = parsedUrl.pathname.startsWith('/api/geo/');
+    const timeoutMs = isOcrRoute ? 145000 : isClassifyRoute ? 65000 : isGeoRoute ? 14000 : config.apiTimeoutMs;
     const timeoutTimer = setTimeout(() => {
       if (!res.headersSent) {
         span.end('ERROR', 'Gateway Timeout');
         sendJson(req, res, 504, { success: false, error: 'Request timed out.' });
       }
-    }, isOcrRoute ? 145000 : config.apiTimeoutMs);
+    }, timeoutMs);
     if (typeof timeoutTimer.unref === 'function') timeoutTimer.unref();
 
     res.on('finish', () => {

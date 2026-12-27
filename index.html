@@ -6,9 +6,9 @@
 <title>Sunwai, Because You Deserve an Answer</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css?v=6.8">
-<link rel="stylesheet" href="css/sunwai-soft.css?v=8.1">
+<link rel="stylesheet" href="css/sunwai-civic.css?v=10.2">
 <link rel="stylesheet" href="css/launch-film.css?v=7.8">
 </head>
 <body>
@@ -55,191 +55,203 @@
 </header>
 
 <main id="main-content">
-  <!-- Full-Width 55-Second Cinematic Launch Film -->
-  <section class="launch-film-band" id="launch-film-mount" aria-label="Sunwai cinematic brand introduction"></section>
+  <div class="gov-portal-wrap" id="sunwai-platform-hero">
 
-  <!-- Editorial Split Hero (Real Sunwai Platform) -->
-  <section class="hero" id="sunwai-platform-hero">
-    <div class="container">
-      <div class="hero-grid">
-        <div class="hero-main-col">
-          <div class="kicker"><span class="live-dot"></span><span data-i18n="hero_edition">Public Service Ledger · Lucknow Wards</span></div>
-          <h1 data-i18n="hero_title">Report a civic issue once. Follow it until it is truly fixed.</h1>
-          <p class="hero-slogan" data-i18n="hero_slogan">Because you deserve an answer.</p>
-          <p class="hero-lede" data-i18n="hero_lede">Sunwai records potholes, broken streetlights, water leaks, and waste issues directly into the responsible ward queue, and closes a case only after citizens confirm the repair.</p>
-          <div class="hero-actions">
-            <a href="report.html" class="btn btn-primary" data-i18n="hero_cta_primary">File a Grievance</a>
-            <a href="track.html" class="btn btn-secondary" data-i18n="hero_cta_secondary">View Public Ledger</a>
-          </div>
-          <div class="hero-stats-strip">
-            <div class="hero-stat">
-              <strong id="hero-verified"></strong>
-              <span data-i18n="hero_stat_verified">Verified closures</span>
-            </div>
-            <div class="hero-stat">
-              <strong id="hero-avg-days"></strong>
-              <span data-i18n="hero_stat_avg">Avg resolution</span>
-            </div>
-            <div class="hero-stat">
-              <strong id="hero-breaches"></strong>
-              <span data-i18n="hero_stat_overdue">Past deadline</span>
-            </div>
+    <!-- Row 1: Authoritative Split Hero Banner Card (Copy Left · Live Story Right) -->
+    <section class="gov-card gov-hero-card" aria-label="Sunwai civic portal">
+      <div class="gov-hero-copy">
+        <div class="kicker"><span class="live-dot"></span><span data-i18n="hero_edition">Public Service Ledger · Lucknow Wards</span></div>
+        <h1 data-i18n="hero_title">Serving Citizens with Transparency and Trust</h1>
+        <p data-i18n="hero_lede">Report civic issues once, attach proof and location, and track every step until citizens verify the repair.</p>
+        <div class="gov-hero-actions">
+          <a href="report.html" class="btn btn-primary" data-i18n="hero_cta_primary">File a Grievance</a>
+          <a href="track.html" class="btn btn-secondary" data-i18n="hero_cta_secondary">View Public Ledger</a>
+        </div>
+      </div>
+      <div class="gov-hero-media">
+        <div class="hero-story-player" aria-label="Sunwai hand-drawn animated story">
+          <video
+            id="hero-story-video"
+            src="assets/video/sunwai_story.mp4"
+            poster="assets/video/sunwai_story_poster.jpg"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <div class="hero-story-controls">
+            <button type="button" id="hsv-play" class="hsv-btn" aria-label="Pause or play story">Pause</button>
+            <button type="button" id="hsv-sound" class="hsv-btn" aria-label="Toggle sound">Sound On</button>
+            <button type="button" id="hsv-replay" class="hsv-btn" aria-label="Replay story">Replay</button>
           </div>
         </div>
-
-        <aside class="hero-ledger-col" aria-label="Latest public updates">
-          <div class="ledger-head">
-            <h3 data-i18n="ledger_head">Latest Public Entries</h3>
-            <a href="track.html" data-i18n="ledger_all">Open full ledger</a>
-          </div>
-          <div id="hero-reports-list">
-            <div class="skeleton-card" style="min-height:80px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
-            <div class="skeleton-card" style="min-height:80px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
-            <div class="skeleton-card" style="min-height:80px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
-          </div>
-        </aside>
       </div>
+    </section>
+
+    <!-- Row 2: Public Services (3 icon tiles) · Latest Public Entries -->
+    <div class="gov-row-2col">
+      <section class="gov-card gov-card-pad gov-card-flex" aria-label="Public Services">
+        <div class="gov-card-head">
+          <h2 data-i18n="portal_services_h">Public Services</h2>
+          <a href="report.html" data-i18n="hero_cta_primary">File a Grievance</a>
+        </div>
+        <div class="gov-tile-grid">
+          <a class="gov-tile" href="report.html">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span data-i18n="portal_tile_report">Report Issue</span>
+          </a>
+          <a class="gov-tile" href="track.html">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span data-i18n="nav_track">Public Ledger</span>
+          </a>
+          <a class="gov-tile" href="news.html">
+            <svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+            <span data-i18n="nav_news">Civic News</span>
+          </a>
+        </div>
+      </section>
+
+      <aside class="gov-card gov-card-pad" aria-label="Latest public updates">
+        <div class="gov-card-head">
+          <h3 data-i18n="ledger_head">Latest Public Entries</h3>
+          <a href="track.html" data-i18n="ledger_all">Open full ledger</a>
+        </div>
+        <div id="hero-reports-list">
+          <div class="skeleton-card" style="min-height:68px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
+          <div class="skeleton-card" style="min-height:68px; border:none; border-bottom:1px solid var(--rule);"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
+          <div class="skeleton-card" style="min-height:68px; border:none;"><div class="skeleton sk-title"></div><div class="skeleton sk-line w-80"></div></div>
+        </div>
+      </aside>
     </div>
-  </section>
 
-  <!-- Architectural 4-Stage Process Rail -->
-  <section>
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker"><span data-i18n="flow_kicker">How a Complaint Moves</span></div>
-        <h2 data-i18n="flow_title">Four transparent stages, zero black boxes</h2>
-      </div>
-
-      <div class="reveal reveal-delay-1">
-        <div class="flow-svg-line" aria-hidden="true">
-          <svg viewBox="0 0 920 26" width="100%" height="26" style="display:block;">
-            <defs>
-              <linearGradient id="flowTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#DC685A"/>
-                <stop offset="38%" stop-color="#DDA853"/>
-                <stop offset="72%" stop-color="#89AECB"/>
-                <stop offset="100%" stop-color="#4E8E84"/>
-              </linearGradient>
-            </defs>
-            <line x1="20" y1="13" x2="900" y2="13" stroke="var(--rule-strong)" stroke-width="1.5"/>
-            <line x1="20" y1="13" x2="900" y2="13" stroke="url(#flowTrackGrad)" stroke-width="2.6" opacity="0.9"/>
-            <circle cx="20" cy="13" r="4.5" fill="#DC685A"/>
-            <circle cx="313" cy="13" r="4.5" fill="#DDA853"/>
-            <circle cx="606" cy="13" r="4.5" fill="#89AECB"/>
-            <circle cx="900" cy="13" r="5" fill="#4E8E84"/>
-            <circle r="5.5" fill="#4E8E84">
-              <animateMotion dur="6.2s" repeatCount="indefinite" path="M 20 13 L 900 13"/>
-            </circle>
-          </svg>
+    <!-- Row 3: Issue Categories (3x2 grid) · Civic News & Ward Notices -->
+    <div class="gov-row-wide-left">
+      <section class="gov-card gov-card-pad gov-card-flex" aria-label="Issue Categories">
+        <div class="gov-card-head">
+          <h2 data-i18n="portal_categories_h">Report by Category</h2>
+          <a href="report.html" data-i18n="nav_cta">File a Grievance</a>
         </div>
-
-        <div class="flow-steps-grid">
-          <button type="button" class="flow-step-btn active" data-stage="0">
-            <span class="flow-step-num">01</span>
-            <span class="flow-step-title" data-i18n="step_1_t">Report</span>
-            <span class="flow-step-sub" data-i18n="step_1_s">Photo &amp; location, no login</span>
-          </button>
-          <button type="button" class="flow-step-btn" data-stage="1">
-            <span class="flow-step-num">02</span>
-            <span class="flow-step-title" data-i18n="step_2_t">Route</span>
-            <span class="flow-step-sub" data-i18n="step_2_s">Matched to the right ward</span>
-          </button>
-          <button type="button" class="flow-step-btn" data-stage="2">
-            <span class="flow-step-num">03</span>
-            <span class="flow-step-title" data-i18n="step_3_t">Resolve</span>
-            <span class="flow-step-sub" data-i18n="step_3_s">Grouped crew dispatch</span>
-          </button>
-          <button type="button" class="flow-step-btn" data-stage="3">
-            <span class="flow-step-num">04</span>
-            <span class="flow-step-title" data-i18n="step_4_t">Confirm</span>
-            <span class="flow-step-sub" data-i18n="step_4_s">Verified by citizens</span>
-          </button>
+        <div class="gov-tile-grid">
+          <a class="gov-tile" href="report.html">
+            <svg viewBox="0 0 24 24"><path d="M4 17l4-10h8l4 10"/><path d="M12 7v3"/><path d="M12 13v4"/></svg>
+            <span data-i18n="cat_pothole">Pothole &amp; Road</span>
+          </a>
+          <a class="gov-tile" href="report.html">
+            <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+            <span data-i18n="cat_streetlight">Streetlights</span>
+          </a>
+          <a class="gov-tile" href="report.html">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span data-i18n="cat_garbage">Sanitation</span>
+          </a>
+          <a class="gov-tile" href="report.html">
+            <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span data-i18n="cat_water_leak">Water &amp; Drainage</span>
+          </a>
+          <a class="gov-tile" href="report.html">
+            <svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M7 10V6a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="cat_infra">Infrastructure</span>
+          </a>
+          <a class="gov-tile" href="track.html">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span data-i18n="portal_tile_track">Track Ticket</span>
+          </a>
         </div>
+      </section>
 
-        <div class="flow-detail-row">
-          <div style="max-width:620px;">
-            <h3 id="flow-stage-heading" style="margin-bottom:6px;">File directly from where you stand in under thirty seconds.</h3>
-            <p id="flow-stage-copy" style="color:var(--slate-muted); margin:0;">Attach a photo, confirm your pin on the map, and receive a permanent tracking ID without creating an account.</p>
-          </div>
-          <a href="report.html" id="flow-stage-cta" class="btn btn-secondary btn-sm">File a Grievance</a>
+      <section class="gov-card gov-card-pad" id="ward-news" aria-label="Civic News and Notices">
+        <div class="gov-card-head">
+          <h2 data-i18n="news_title">Civic News &amp; Notices</h2>
+          <a href="news.html" data-i18n="news_all_link">All notices</a>
         </div>
-      </div>
+        <div class="news-toolbar" style="margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+          <select id="home-news-ward" class="filter-input" style="max-width:200px; padding:5px 10px; font-size:0.8rem;" aria-label="Filter news by ward"></select>
+          <button type="button" id="home-news-near-btn" class="btn btn-secondary btn-sm news-near-btn" style="padding:5px 10px; font-size:0.78rem;">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            <span data-i18n="news_loc_near_me">Near me</span>
+          </button>
+          <span id="home-news-loc-chip" class="home-loc-chip" style="display:none;">
+            <span id="home-news-loc-label"></span>
+            <button type="button" id="home-news-loc-clear" aria-label="Clear location">&times;</button>
+          </span>
+          <div class="news-tabs" id="home-news-tabs" role="tablist" style="display:none;"></div>
+        </div>
+        <p id="home-news-loc-status" class="news-loc-status" role="status" aria-live="polite" style="display:none; margin-bottom:8px; font-size:0.76rem;"></p>
+        <div id="home-news-content" aria-live="polite">
+          <div class="skeleton-card" style="min-height:110px; border:none;"></div>
+        </div>
+        <p class="news-sample-note" style="margin-top:8px; margin-bottom:0;" data-i18n="news_sample_note">Live local headlines from public news publishers alongside official ward notices.</p>
+      </section>
     </div>
-  </section>
 
-  <!-- Ward Civic News & Official Bulletins -->
-  <section class="band-surface" id="ward-news">
-    <div class="container">
-      <div class="section-head-split reveal" style="border-bottom:none; padding-bottom:0; margin-bottom:16px;">
+    <!-- Row 4: Citizen Support · Statistics (2x2 Bold Numerals) -->
+    <div class="gov-row-wide-left">
+      <section class="gov-card gov-card-pad" aria-label="Citizen Support">
+        <div class="gov-card-head">
+          <h2 data-i18n="portal_support_h">Citizen Support</h2>
+          <a href="report.html" data-i18n="portal_support_cta">Start a report</a>
+        </div>
+        <div class="gov-support-grid">
+          <div class="gov-support-item">
+            <small data-i18n="portal_sup_1_k">Filing Time</small>
+            <strong data-i18n="portal_sup_1_v">Under 30 seconds</strong>
+          </div>
+          <div class="gov-support-item">
+            <small data-i18n="portal_sup_2_k">Languages</small>
+            <strong data-i18n="portal_sup_2_v">English &amp; हिंदी</strong>
+          </div>
+          <div class="gov-support-item">
+            <small data-i18n="portal_sup_3_k">Verification</small>
+            <strong data-i18n="portal_sup_3_v">Citizen-confirmed fixes</strong>
+          </div>
+          <div class="gov-support-item">
+            <small data-i18n="portal_sup_4_k">Account Required</small>
+            <strong data-i18n="portal_sup_4_v">No login needed</strong>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="report.html" class="btn btn-primary btn-sm" data-i18n="hero_cta_primary">File a Grievance</a>
+          <a href="track.html" class="btn btn-secondary btn-sm" data-i18n="hero_cta_secondary">View Public Ledger</a>
+        </div>
+      </section>
+
+      <section class="gov-card gov-card-pad" aria-label="Statistics">
+        <div class="gov-card-head">
+          <h2 data-i18n="portal_stats_h">Statistics</h2>
+          <a href="track.html" data-i18n="ledger_all">Open full ledger</a>
+        </div>
+        <div class="gov-stats-grid">
+          <div class="gov-stat-cell">
+            <strong id="hero-verified">--</strong>
+            <span data-i18n="hero_stat_verified">Verified closures</span>
+          </div>
+          <div class="gov-stat-cell">
+            <strong id="hero-avg-days">--</strong>
+            <span data-i18n="hero_stat_avg">Avg resolution</span>
+          </div>
+          <div class="gov-stat-cell">
+            <strong id="hero-dispute">--</strong>
+            <span data-i18n="kpi_reopen">Reopen rate</span>
+          </div>
+          <div class="gov-stat-cell">
+            <strong id="hero-breaches">--</strong>
+            <span data-i18n="hero_stat_overdue">Past deadline</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Row 5: Civic Health Score by Ward Chart -->
+    <section class="gov-card gov-card-pad" aria-label="Civic Health Score by Ward">
+      <div class="gov-card-head">
         <div>
-          <div class="kicker"><span class="live-dot"></span><span data-i18n="news_kicker">Ward Bulletins &amp; Advisories</span></div>
-          <h2 style="margin-bottom:4px;" data-i18n="news_title">Civic News</h2>
-          <p style="margin:0; color:var(--slate-muted);" data-i18n="news_sub">Official notices, maintenance advisories, and local civic updates for your ward.</p>
-        </div>
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <select id="home-news-ward" class="filter-input" style="max-width:210px; padding:6px 10px; font-size:0.84rem;" aria-label="Filter news by ward"></select>
-          <a href="news.html" class="btn btn-secondary btn-sm" data-i18n="news_all_link">All bulletins</a>
-        </div>
-      </div>
-
-      <div class="news-toolbar reveal">
-        <div class="news-tabs" id="home-news-tabs" role="tablist">
-          <button type="button" class="news-tab active" data-cat="" data-i18n="news_cat_all">All</button>
-          <button type="button" class="news-tab" data-cat="notice" data-i18n="news_cat_notice">Notices</button>
-          <button type="button" class="news-tab" data-cat="roads" data-i18n="news_cat_roads">Roads</button>
-          <button type="button" class="news-tab" data-cat="water" data-i18n="news_cat_water">Water</button>
-          <button type="button" class="news-tab" data-cat="power" data-i18n="news_cat_power">Lighting</button>
-          <button type="button" class="news-tab" data-cat="sanitation" data-i18n="news_cat_sanitation">Sanitation</button>
-        </div>
-      </div>
-
-      <div id="home-news-content" class="reveal reveal-delay-1" aria-live="polite">
-        <div class="skeleton-card"></div>
-      </div>
-      <p class="news-sample-note" data-i18n="news_sample_note">Sample municipal bulletins for demonstration.</p>
-    </div>
-  </section>
-
-  <!-- Ruled 3-Column Principles -->
-  <section>
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="kicker"><span data-i18n="why_kicker">Why It Works</span></div>
-        <h2 data-i18n="why_title">Designed for citizens and municipal teams alike</h2>
-      </div>
-      <div class="pillars-ruled reveal reveal-delay-1">
-        <div class="pillar-col">
-          <span class="pillar-num" data-i18n="p1_k">Frictionless Entry</span>
-          <h3 data-i18n="p1_t">Anyone can report in Hindi or English</h3>
-          <p data-i18n="p1_d">No passwords, no confusing department forms, and automatic location tagging ensure genuine issues reach the queue quickly.</p>
-        </div>
-        <div class="pillar-col">
-          <span class="pillar-num" data-i18n="p2_k">Coordinated Action</span>
-          <h3 data-i18n="p2_t">Less wasted travel for repair crews</h3>
-          <p data-i18n="p2_d">Clustering nearby complaints lets one crew solve multiple tickets in a single outing while respecting strict SLA deadlines.</p>
-        </div>
-        <div class="pillar-col">
-          <span class="pillar-num" data-i18n="p3_k">Independent Closure</span>
-          <h3 data-i18n="p3_t">Trust backed by citizen verification</h3>
-          <p data-i18n="p3_d">Ward scores count only citizen-confirmed repairs, rewarding reliable departments and surfacing persistent bottlenecks.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Civic Health Score Index -->
-  <section>
-    <div class="container">
-      <div class="section-head-split reveal">
-        <div>
-          <div class="kicker"><span data-i18n="score_kicker">Accountability Index</span></div>
-          <h2 style="margin-bottom:4px;" data-i18n="score_title">Civic Health Score by Ward</h2>
-          <p style="margin:0; color:var(--slate-muted);" data-i18n="score_sub">Compiled exclusively from citizen-confirmed closures, never unverified department claims.</p>
+          <h2 style="margin-bottom:2px;" data-i18n="score_title">Civic Health Score by Ward</h2>
+          <p style="margin:0; font-size:0.84rem; color:var(--slate-muted);" data-i18n="score_sub">Compiled exclusively from citizen-confirmed closures, never unverified department claims.</p>
         </div>
         <a href="track.html" class="btn btn-secondary btn-sm" data-i18n="hero_cta_secondary">View Public Ledger</a>
       </div>
-
-      <div class="chart-bars-wrap reveal reveal-delay-1" id="homepage-chart-bars" aria-live="polite">
+      <div class="chart-bars-wrap" id="homepage-chart-bars" style="border:none !important; box-shadow:none !important; background:var(--surface-alt) !important;" aria-live="polite">
         <div class="skeleton" style="flex:1; height:60%;"></div>
         <div class="skeleton" style="flex:1; height:80%;"></div>
         <div class="skeleton" style="flex:1; height:50%;"></div>
@@ -247,13 +259,14 @@
         <div class="skeleton" style="flex:1; height:40%;"></div>
         <div class="skeleton" style="flex:1; height:55%;"></div>
       </div>
-      <div style="display:flex; justify-content:center; gap:26px; margin-top:16px; font-size:0.78rem; color:var(--slate-muted); flex-wrap:wrap;">
-        <span><span style="display:inline-block; width:10px; height:10px; background:var(--teal); margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_healthy">Healthy (70+)</span></span>
-        <span><span style="display:inline-block; width:10px; height:10px; background:var(--champagne); margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_mod">Moderate ( to )</span></span>
-        <span><span style="display:inline-block; width:10px; height:10px; background:var(--burgundy); margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_low">Needs attention (&lt;50)</span></span>
+      <div style="display:flex; justify-content:center; gap:24px; margin-top:14px; font-size:0.78rem; color:var(--slate-muted); flex-wrap:wrap;">
+        <span><span style="display:inline-block; width:10px; height:10px; background:var(--teal); border-radius:2px; margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_healthy">Healthy (70+)</span></span>
+        <span><span style="display:inline-block; width:10px; height:10px; background:var(--sky); border-radius:2px; margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_mod">Moderate (50 to 69)</span></span>
+        <span><span style="display:inline-block; width:10px; height:10px; background:var(--chart-low); border-radius:2px; margin-right:6px; vertical-align:middle;"></span><span data-i18n="legend_low">Needs attention (&lt;50)</span></span>
       </div>
-    </div>
-  </section>
+    </section>
+
+  </div>
 </main>
 
 <!-- Bulletin Reader Modal -->
@@ -324,25 +337,148 @@
     </div>
     <div style="text-align:right; font-size:0.8rem;">
       <div style="color:var(--champagne); font-weight:700;" data-i18n="footer_team">Team GIT BASH</div>
-      <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+      <div data-i18n="footer_college">Devansh Pandey · Maharana Pratap Engineering College (046)</div>
     </div>
   </div>
 </footer>
 
 <script src="js/data.js"></script>
-<script src="js/i18n.js?v=8.1"></script>
+<script src="js/i18n.js?v=9.7"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=6.0"></script>
-<script src="js/vendor/three.min.js"></script>
-<script src="js/film-3d.js?v=7.9"></script>
+<script>
+(function initHeroStoryVideo() {
+  const vid = document.getElementById("hero-story-video");
+  const playBtn = document.getElementById("hsv-play");
+  const soundBtn = document.getElementById("hsv-sound");
+  const replayBtn = document.getElementById("hsv-replay");
+  if (!vid) return;
+  const syncPlay = () => { if (playBtn) playBtn.textContent = vid.paused ? "Play" : "Pause"; };
+  const syncSound = () => { if (soundBtn) soundBtn.textContent = vid.muted ? "Sound On" : "Mute"; };
+  playBtn?.addEventListener("click", () => {
+    if (vid.paused) vid.play().catch(() => {});
+    else vid.pause();
+    syncPlay();
+  });
+  soundBtn?.addEventListener("click", () => {
+    vid.muted = !vid.muted;
+    if (!vid.muted && vid.paused) vid.play().catch(() => {});
+    syncSound();
+  });
+  replayBtn?.addEventListener("click", () => {
+    vid.currentTime = 0;
+    vid.play().catch(() => {});
+    syncPlay();
+  });
+  vid.addEventListener("play", syncPlay);
+  vid.addEventListener("pause", syncPlay);
+  syncPlay();
+  syncSound();
+})();
+</script>
 <script>
 let currentModalId = null;
 let heroFeed = [];
 let activeStage = 0;
 let storyIdx = 0;
 let latestStats = null;
+const HOME_NEWS_LOC_KEY = "sunwai_news_loc";
 let homeNews = [];
 let homeNewsCat = "";
+let homeNewsLoc = null;
+
+function readHomeNewsLoc() {
+  try {
+    const raw = sessionStorage.getItem(HOME_NEWS_LOC_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && (parsed.locality || parsed.city)) return parsed;
+  } catch {}
+  return null;
+}
+
+function formatHomeLoc(loc) {
+  if (!loc) return "";
+  const parts = [loc.locality, loc.city].filter(Boolean);
+  return parts.filter((v, i, arr) => arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i).join(", ");
+}
+
+function syncHomeLocUi() {
+  const wardSel = document.getElementById("home-news-ward");
+  const nearBtn = document.getElementById("home-news-near-btn");
+  const chip = document.getElementById("home-news-loc-chip");
+  const label = document.getElementById("home-news-loc-label");
+  if (homeNewsLoc) {
+    if (wardSel) { wardSel.value = ""; wardSel.style.display = "none"; }
+    if (nearBtn) nearBtn.style.display = "none";
+    if (chip) chip.style.display = "inline-flex";
+    if (label) label.textContent = formatHomeLoc(homeNewsLoc);
+  } else {
+    if (wardSel) wardSel.style.display = "";
+    if (nearBtn) nearBtn.style.display = "inline-flex";
+    if (chip) chip.style.display = "none";
+  }
+}
+
+function showHomeLocStatus(msg) {
+  const el = document.getElementById("home-news-loc-status");
+  if (!el) return;
+  if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function requestHomeNewsLocation() {
+  showHomeLocStatus("");
+  if (!navigator.geolocation) {
+    showHomeLocStatus(sunwaiT("news_loc_unsupported"));
+    return;
+  }
+  const btn = document.getElementById("home-news-near-btn");
+  const span = btn?.querySelector("span");
+  if (btn) btn.disabled = true;
+  if (span) span.textContent = sunwaiT("news_loc_locating");
+
+  const done = () => {
+    if (btn) btn.disabled = false;
+    if (span) span.textContent = sunwaiT("news_loc_near_me");
+  };
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      try {
+        const r = await sunwaiFetch(`/api/geo/reverse?lat=${encodeURIComponent(pos.coords.latitude)}&lng=${encodeURIComponent(pos.coords.longitude)}`);
+        if (r.status === 400) {
+          showHomeLocStatus(sunwaiT("news_loc_outside"));
+          done();
+          return;
+        }
+        if (!r.ok) throw new Error("Failed");
+        const geo = await r.json();
+        const loc = {
+          locality: geo.locality || geo.road || "",
+          city: geo.city || geo.district || "",
+          state: geo.state || "",
+          pincode: geo.pincode || "",
+        };
+        if (!loc.locality && !loc.city) throw new Error("Empty");
+        homeNewsLoc = loc;
+        try { sessionStorage.setItem(HOME_NEWS_LOC_KEY, JSON.stringify(loc)); } catch {}
+        syncHomeLocUi();
+        await loadHomeNews();
+      } catch {
+        showHomeLocStatus(sunwaiT("news_loc_error"));
+      } finally {
+        done();
+      }
+    },
+    (err) => {
+      done();
+      showHomeLocStatus(sunwaiT(err && err.code === 1 ? "news_loc_denied" : "news_loc_error"));
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+  );
+}
 
 function newsField(item, base) {
   return sunwaiGetLang() === "hi" ? (item[`${base}Hi`] || item[`${base}En`]) : item[`${base}En`];
@@ -364,43 +500,30 @@ function renderHomeNews() {
     el.innerHTML = sunwaiRenderEmptyState(sunwaiT("news_empty_t"), sunwaiT("news_empty_d"));
     return;
   }
-  const [lead, ...rest] = homeNews;
-  const leadTagCls = lead.isOfficial ? "badge-teal" : "badge-reported";
-  const leadTag = sunwaiT(lead.isOfficial ? "news_official_tag" : "news_desk_tag");
   el.innerHTML = `
-    <div class="news-editorial-grid">
-      <article class="news-lead-article" data-news-id="${sunwaiEscapeHtml(lead.id)}">
-        <div class="news-meta-line">
-          <span class="badge ${leadTagCls}">${sunwaiEscapeHtml(leadTag)}</span>
-          <span>${sunwaiEscapeHtml(lead.sourceName)}</span>
-          <span>·</span>
-          <span>${sunwaiEscapeHtml(sunwaiFormatDate(lead.publishedAt))}</span>
-        </div>
-        <h3 class="news-lead-title">${sunwaiEscapeHtml(newsField(lead, "title"))}</h3>
-        <p class="news-lead-summary">${sunwaiEscapeHtml(newsField(lead, "summary"))}</p>
-        <div style="font-size:0.8rem; font-weight:700; color:var(--burgundy);">
-          ${sunwaiEscapeHtml(lead.wardName || sunwaiT("news_citywide"))} · ${sunwaiEscapeHtml(sunwaiT("news_read_more"))} →
-        </div>
-      </article>
-      <div class="news-wire-col">
-        ${rest.slice(0, 4).map(item => `
-          <article class="news-wire-item" data-news-id="${sunwaiEscapeHtml(item.id)}">
-            <div class="news-meta-line" style="margin-bottom:2px;">
-              <span style="font-weight:700; color:${item.isOfficial ? "var(--teal)" : "var(--champagne-deep)"}; text-transform:uppercase; letter-spacing:0.05em;">${sunwaiEscapeHtml(sunwaiT(item.isOfficial ? "news_official_tag" : "news_desk_tag"))}</span>
-              <span>·</span>
-              <span>${sunwaiEscapeHtml(item.wardName || sunwaiT("news_citywide"))}</span>
-              <span>·</span>
-              <span>${sunwaiEscapeHtml(sunwaiFormatDate(item.publishedAt))}</span>
-            </div>
-            <div class="news-wire-title">${sunwaiEscapeHtml(newsField(item, "title"))}</div>
-            <p class="news-wire-summary">${sunwaiEscapeHtml(newsField(item, "summary"))}</p>
-          </article>
-        `).join("")}
-      </div>
+    <div class="gov-news-list">
+      ${homeNews.slice(0, 4).map(item => `
+        <article class="gov-news-item" data-news-id="${sunwaiEscapeHtml(item.id)}" role="button" tabindex="0">
+          <div class="gov-news-meta">
+            <span class="badge ${item.isOfficial ? "badge-teal" : "badge-reported"}">${sunwaiEscapeHtml(sunwaiT(item.isOfficial ? "news_official_tag" : "news_desk_tag"))}</span>
+            <span>${sunwaiEscapeHtml(item.wardName || sunwaiT("news_citywide"))}</span>
+            <span>·</span>
+            <span>${sunwaiEscapeHtml(sunwaiFormatDate(item.publishedAt))}</span>
+          </div>
+          <strong>${sunwaiEscapeHtml(newsField(item, "title"))}</strong>
+          <p>${sunwaiEscapeHtml(newsField(item, "summary"))}</p>
+        </article>
+      `).join("")}
     </div>
   `;
   el.querySelectorAll("[data-news-id]").forEach(node => {
     node.addEventListener("click", () => openNewsModal(node.getAttribute("data-news-id")));
+    node.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openNewsModal(node.getAttribute("data-news-id"));
+      }
+    });
   });
 }
 
@@ -425,7 +548,12 @@ function closeNewsModal() { document.getElementById("news-modal").style.display 
 async function loadHomeNews() {
   const ward = document.getElementById("home-news-ward")?.value || "";
   const qs = new URLSearchParams({ limit: "5", lang: sunwaiGetLang() });
-  if (ward) qs.set("ward", ward);
+  if (homeNewsLoc && !ward) {
+    if (homeNewsLoc.locality) qs.set("locality", homeNewsLoc.locality);
+    if (homeNewsLoc.city) qs.set("city", homeNewsLoc.city);
+  } else if (ward) {
+    qs.set("ward", ward);
+  }
   if (homeNewsCat) qs.set("category", homeNewsCat);
   try {
     const res = await sunwaiFetch(`/api/news?${qs.toString()}`);
@@ -433,7 +561,11 @@ async function loadHomeNews() {
     const payload = await res.json();
     homeNews = payload.news || [];
     const noteEl = document.querySelector("#ward-news .news-sample-note");
-    if (noteEl) noteEl.textContent = sunwaiT(payload.sourceMode === "offline" ? "news_offline_note" : "news_sample_note");
+    if (noteEl) {
+      noteEl.textContent = payload.sourceMode === "offline"
+        ? sunwaiT("news_offline_note")
+        : sunwaiT(homeNewsLoc && !ward ? "news_loc_note" : "news_sample_note");
+    }
     renderHomeNews();
   } catch {}
 }
@@ -499,6 +631,8 @@ function renderStatsAndChart(stats) {
   if (!stats) return;
   document.getElementById("hero-verified").textContent = stats.verifiedResolutions.toLocaleString();
   document.getElementById("hero-avg-days").textContent = `${stats.avgResolutionDays.toFixed(1)} ${sunwaiT("stat_days_unit")}`;
+  const dispEl = document.getElementById("hero-dispute");
+  if (dispEl) dispEl.textContent = `${stats.disputeRatePercent}%`;
   document.getElementById("hero-breaches").textContent = String(stats.slaBreachesOpen);
 
   document.getElementById("homepage-chart-bars").innerHTML = stats.wardLeaderboard.map((w, i) => {
@@ -514,12 +648,15 @@ function renderStatsAndChart(stats) {
 }
 
 function updateFlowStage(idx) {
+  const h = document.getElementById("flow-stage-heading");
+  const p = document.getElementById("flow-stage-copy");
+  const cta = document.getElementById("flow-stage-cta");
+  if (!h || !p || !cta) return;
   activeStage = idx;
   const n = idx + 1;
   document.querySelectorAll(".flow-step-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
-  document.getElementById("flow-stage-heading").textContent = sunwaiT(`step_${n}_h`);
-  document.getElementById("flow-stage-copy").textContent = sunwaiT(`step_${n}_p`);
-  const cta = document.getElementById("flow-stage-cta");
+  h.textContent = sunwaiT(`step_${n}_h`);
+  p.textContent = sunwaiT(`step_${n}_p`);
   cta.textContent = sunwaiT(`step_${n}_cta`);
   cta.href = ["report.html", "track.html", "track.html", "track.html"][idx];
 }
@@ -543,10 +680,20 @@ async function loadHomeData() {
 
 document.addEventListener("DOMContentLoaded", () => {
   populateHomeNewsWards();
+  homeNewsLoc = readHomeNewsLoc();
+  syncHomeLocUi();
   loadHomeData();
   loadHomeNews();
   updateFlowStage(0);
   document.getElementById("home-news-ward")?.addEventListener("change", loadHomeNews);
+  document.getElementById("home-news-near-btn")?.addEventListener("click", requestHomeNewsLocation);
+  document.getElementById("home-news-loc-clear")?.addEventListener("click", () => {
+    homeNewsLoc = null;
+    try { sessionStorage.removeItem(HOME_NEWS_LOC_KEY); } catch {}
+    showHomeLocStatus("");
+    syncHomeLocUi();
+    loadHomeNews();
+  });
   document.querySelectorAll("#home-news-tabs .news-tab").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#home-news-tabs .news-tab").forEach(b => b.classList.remove("active"));
@@ -563,6 +710,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Live re-render ALL dynamic text on EN <-> हिंदी toggle!
 document.addEventListener("sunwai:langchange", () => {
   populateHomeNewsWards();
+  syncHomeLocUi();
   renderStatsAndChart(latestStats);
   renderHeroFeed(heroFeed);
   loadHomeNews();

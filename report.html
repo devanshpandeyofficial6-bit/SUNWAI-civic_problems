@@ -6,9 +6,9 @@
 <title>Report an Issue, Sunwai</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css?v=7.7">
-<link rel="stylesheet" href="css/sunwai-soft.css?v=8.0">
+<link rel="stylesheet" href="css/sunwai-civic.css?v=10.1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
@@ -153,21 +153,48 @@
               <label style="margin:0;" data-i18n="lbl_location">3. Exact location</label>
               <button type="button" class="btn btn-secondary btn-sm" id="capture-location" data-i18n="btn_use_gps">Use my location</button>
             </div>
+            <div class="geo-search-wrap">
+              <input type="text" id="geo-search-input" autocomplete="off" data-i18n-placeholder="geo_search_ph" placeholder="Search any area, city, or PIN code in India…" aria-label="Search location in India">
+              <div id="geo-search-results" class="geo-search-results" role="listbox" style="display:none;"></div>
+            </div>
+            <div id="geo-resolved-bar" class="geo-resolved-bar" style="display:none;"></div>
             <div style="font-size:0.82rem; color:var(--slate-muted); margin-bottom:8px;">
-              <span data-i18n="lbl_pin">Selected pin:</span> <strong id="lat-lng" style="color:var(--slate-strong);">26.8568, 81.0118</strong> · <span data-i18n="lbl_pin_hint">Drag the marker to fine-tune the spot.</span>
+              <span data-i18n="lbl_pin">Selected pin:</span> <strong id="lat-lng" style="color:var(--slate-strong);">26.8568, 81.0118</strong> · <span data-i18n="lbl_pin_hint">Click map or drag the marker to fine-tune the spot.</span>
             </div>
             <div id="mini-map"></div>
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
             <div class="form-row">
-              <label for="ward-select" data-i18n="lbl_ward">Municipal ward</label>
-              <select id="ward-select"></select>
+              <label for="ward-label-input" data-i18n="lbl_ward_any">Ward number or name</label>
+              <input type="text" id="ward-label-input" maxlength="120" data-i18n-placeholder="ward_any_ph" placeholder="e.g. Ward 74, Kidwai Nagar">
+              <small id="ward-detect-hint" class="geo-ward-hint"></small>
+              <select id="ward-select" style="display:none;" aria-hidden="true"></select>
             </div>
             <div class="form-row">
               <label for="category-select" data-i18n="lbl_category">Issue category</label>
               <select id="category-select"></select>
             </div>
+          </div>
+
+          <div class="form-row report-step-divider" aria-label="Citizen Verification">
+            <label style="margin-bottom:8px; display:block;" data-i18n="lbl_verify_step">4. Citizen Verification</label>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+              <div>
+                <label for="reporter-name" style="font-size:0.78rem; margin-bottom:4px; display:block;" data-i18n="lbl_rep_name">Full name</label>
+                <input type="text" id="reporter-name" required minlength="2" maxlength="80" autocomplete="name" data-i18n-placeholder="rep_name_ph" placeholder="Enter your full name">
+              </div>
+              <div>
+                <label for="reporter-aadhaar" style="font-size:0.78rem; margin-bottom:4px; display:block;" data-i18n="lbl_rep_aadhaar">Aadhaar number (12 digits)</label>
+                <input type="text" id="reporter-aadhaar" required inputmode="numeric" maxlength="14" autocomplete="off" placeholder="XXXX XXXX XXXX">
+                <small id="aadhaar-check-hint" class="geo-ward-hint"></small>
+              </div>
+              <div>
+                <label for="reporter-mobile" style="font-size:0.78rem; margin-bottom:4px; display:block;" data-i18n="lbl_rep_mobile">Mobile number (optional)</label>
+                <input type="text" id="reporter-mobile" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="10-digit mobile">
+              </div>
+            </div>
+            <p class="verify-privacy-note" data-i18n="verify_privacy_note">To prevent fake reports, your full name and Aadhaar are checked on submission. Only a protected fingerprint and the last 4 digits are saved for municipal staff verification; your full ID is never stored or shown publicly.</p>
           </div>
 
           <div id="dup-alert-box" class="dup-alert" style="display:none;">
@@ -190,33 +217,143 @@
 <footer class="site-footer">
   <div class="container">
     <div style="font-family:var(--serif); font-size:1.15rem; font-weight:700; color:var(--on-dark);">Sunwai</div>
-    <div data-i18n="footer_college">Devansh Pandey &amp; Lakshya Agnihotri · Maharana Pratap Engineering College (046)</div>
+    <div data-i18n="footer_college">Devansh Pandey · Maharana Pratap Engineering College (046)</div>
   </div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="js/data.js?v=7.7"></script>
-<script src="js/i18n.js?v=7.7"></script>
+<script src="js/data.js?v=9.8"></script>
+<script src="js/i18n.js?v=9.6"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=7.7"></script>
 <script>
-let currentLat = 26.8568, currentLng = 81.0118, miniMap = null, marker = null, compressedPhotoDataUrl = null, activeDuplicates = [], openCache = [], lastFileName = "", lastBreakdown = null;
+let currentLat = 26.8568, currentLng = 81.0118, miniMap = null, marker = null, geofenceLayer = null, geoLookupSeq = 0;
+let currentGeo = { locality: "", city: "", state: "", pincode: "", address: "", geoSource: "hub", wardDetectedFromBoundary: false, wardSource: null };
+let compressedPhotoDataUrl = null, activeDuplicates = [], openCache = [], lastFileName = "", lastBreakdown = null;
 const idempotencyKey = sunwaiIdempotencyKey();
 
+function clearGeofence() {
+  if (geofenceLayer && miniMap) {
+    miniMap.removeLayer(geofenceLayer);
+    geofenceLayer = null;
+  }
+}
+
+function drawGeofence(lat, lng, boundaryWays, isRealBoundary) {
+  if (!miniMap) return;
+  clearGeofence();
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  const stroke = isRealBoundary ? (isDark ? "#4FB592" : "#0F5C46") : (isDark ? "#6AA0D6" : "#2C5A8C");
+  if (Array.isArray(boundaryWays) && boundaryWays.length) {
+    geofenceLayer = L.polyline(boundaryWays, { color: stroke, weight: 2.5, opacity: 0.9, dashArray: null }).addTo(miniMap);
+  } else {
+    geofenceLayer = L.circle([lat, lng], {
+      radius: 500,
+      color: stroke,
+      weight: 2,
+      dashArray: "6 5",
+      fillColor: stroke,
+      fillOpacity: 0.1,
+    }).addTo(miniMap);
+  }
+}
+
+function renderResolvedGeoBar() {
+  const bar = document.getElementById("geo-resolved-bar");
+  const hint = document.getElementById("ward-detect-hint");
+  if (!bar) return;
+  const parts = [currentGeo.locality, currentGeo.city, currentGeo.state, currentGeo.pincode].filter(Boolean);
+  if (parts.length) {
+    bar.style.display = "flex";
+    const isHi = sunwaiGetLang() === "hi";
+    let fenceTag = isHi ? "500 मी. क्षेत्र पिन" : "500 m area fence";
+    let pillCls = "";
+    if (currentGeo.wardSource === "boundary" || currentGeo.wardDetectedFromBoundary) {
+      fenceTag = isHi ? "वार्ड सीमा मिली" : "Ward boundary detected";
+      pillCls = "is-exact";
+    } else if (currentGeo.wardSource === "vision_sign") {
+      fenceTag = isHi ? "फ़ोटो साइन से सुझाया" : "Suggested from photo sign";
+      pillCls = "is-exact";
+    } else if (currentGeo.wardSource === "ai_lookup") {
+      fenceTag = isHi ? "सुझाया गया वार्ड" : "Suggested ward";
+    }
+    bar.innerHTML = `<span>${sunwaiEscapeHtml(parts.join(", "))}</span><span class="geo-fence-pill ${pillCls}">${sunwaiEscapeHtml(fenceTag)}</span>`;
+  } else {
+    bar.style.display = "none";
+  }
+  if (hint) {
+    const isHi = sunwaiGetLang() === "hi";
+    if (currentGeo.wardSource === "boundary" || currentGeo.wardDetectedFromBoundary) {
+      hint.textContent = isHi ? "नक्शे से वार्ड सीमा स्वतः पहचानी गई; ज़रूरत हो तो बदलें।" : "Auto-detected from area boundary. Edit if your ward number differs.";
+    } else if (currentGeo.wardSource === "vision_sign" || currentGeo.wardSource === "ai_lookup") {
+      hint.textContent = isHi ? "स्थान/फ़ोटो के आधार पर सुझाया गया वार्ड — कृपया पुष्टि या सुधार करें।" : "Suggested from location and photo — please verify or edit your ward number.";
+    } else {
+      hint.textContent = isHi ? "अपना सही वार्ड नंबर लिखें (जैसे Ward 74)।" : "Type or confirm your exact ward number (for example, Ward 74).";
+    }
+  }
+}
+
+async function resolveIndiaLocation(lat, lng, opts = {}) {
+  const seq = ++geoLookupSeq;
+  currentLat = lat;
+  currentLng = lng;
+  document.getElementById("lat-lng").textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  document.getElementById("ward-select").value = sunwaiReverseGeocode(lat, lng).id;
+  drawGeofence(lat, lng, null, false);
+  try {
+    const res = compressedPhotoDataUrl
+      ? await sunwaiFetch("/api/geo/reverse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lat, lng, image: compressedPhotoDataUrl }),
+        }, 12500)
+      : await sunwaiFetch(`/api/geo/reverse?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`, {}, 12500);
+    if (!res.ok || seq !== geoLookupSeq) return;
+    const data = await res.json();
+    if (!data.success || seq !== geoLookupSeq) return;
+    currentGeo = {
+      locality: data.locality || opts.locality || "",
+      city: data.city || opts.city || "",
+      state: data.state || opts.state || "",
+      pincode: data.pincode || opts.pincode || "",
+      address: data.address || opts.address || "",
+      geoSource: data.geoSource || "nominatim",
+      wardDetectedFromBoundary: Boolean(data.wardDetectedFromBoundary),
+      wardSource: data.wardSource || null,
+    };
+    drawGeofence(lat, lng, data.wardBoundary, Boolean(data.wardDetectedFromBoundary));
+    const wardInput = document.getElementById("ward-label-input");
+    if (wardInput && (!wardInput.dataset.userEdited || opts.forceWardUpdate)) {
+      if (data.detectedWard) {
+        wardInput.value = data.detectedWard;
+      } else if (currentGeo.locality || currentGeo.city) {
+        const autoLabel = [currentGeo.locality, currentGeo.city].filter(Boolean).join(", ");
+        if (!wardInput.value || opts.forceWardUpdate) wardInput.value = autoLabel;
+      }
+    }
+    renderResolvedGeoBar();
+  } catch {}
+}
+
 function initMap() {
-  miniMap = L.map("mini-map", { zoomControl: false }).setView([currentLat, currentLng], 14);
+  miniMap = L.map("mini-map", { zoomControl: true }).setView([currentLat, currentLng], 13);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(miniMap);
   marker = L.marker([currentLat, currentLng], { draggable: true }).addTo(miniMap);
+  drawGeofence(currentLat, currentLng, null, false);
   marker.on("dragend", () => {
     const pos = marker.getLatLng();
-    currentLat = pos.lat; currentLng = pos.lng;
-    updateLocationDisplay(); checkDuplicates();
+    resolveIndiaLocation(pos.lat, pos.lng);
+    checkDuplicates();
+  });
+  miniMap.on("click", (ev) => {
+    marker.setLatLng(ev.latlng);
+    resolveIndiaLocation(ev.latlng.lat, ev.latlng.lng);
+    checkDuplicates();
   });
 }
 
 function updateLocationDisplay() {
-  document.getElementById("lat-lng").textContent = `${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
-  document.getElementById("ward-select").value = sunwaiReverseGeocode(currentLat, currentLng).id;
+  resolveIndiaLocation(currentLat, currentLng);
 }
 
 function populateDropdowns() {
@@ -233,6 +370,15 @@ function renderBreakdown(result) {
   lastBreakdown = result;
   const row = document.getElementById("ai-badge-row");
   const listEl = document.getElementById("ai-bar-list");
+  const noteEl = document.getElementById("ai-breakdown-note");
+  if (result.isCivicIssue === false) {
+    document.getElementById("ai-category-text").textContent = sunwaiT("non_civic_title");
+    document.getElementById("ai-confidence-pct").textContent = "";
+    listEl.innerHTML = "";
+    if (noteEl) noteEl.textContent = sunwaiT("non_civic_note");
+    row.style.display = "block";
+    return;
+  }
   const selectedCat = document.getElementById("category-select").value || result.category;
   const items = Array.isArray(result.breakdown) && result.breakdown.length
     ? result.breakdown
@@ -241,7 +387,6 @@ function renderBreakdown(result) {
   const top = items[0];
   document.getElementById("ai-category-text").textContent = sunwaiCategoryLabel(top.category);
   document.getElementById("ai-confidence-pct").textContent = `${Math.round(Number(top.percent) || 0)}%`;
-  const noteEl = document.getElementById("ai-breakdown-note");
   if (noteEl) {
     noteEl.textContent = result.source === "vision_api"
       ? sunwaiT("ai_breakdown_vision")
@@ -272,15 +417,32 @@ function renderBreakdown(result) {
   row.style.display = "block";
 }
 
-async function runAiTriage(text) {
+let triageReqSeq = 0;
+
+async function runAiTriage(text, includeImage = false) {
+  const seq = ++triageReqSeq;
   const combined = `${lastFileName} ${text || ""}`.trim();
-  const result = await sunwaiClassifyAsync(combined);
-  document.getElementById("category-select").value = result.category;
+  const imgToSend = includeImage && compressedPhotoDataUrl ? compressedPhotoDataUrl : "";
+  const row = document.getElementById("ai-badge-row");
+  const listEl = document.getElementById("ai-bar-list");
+  const noteEl = document.getElementById("ai-breakdown-note");
+  if (imgToSend && row && listEl) {
+    row.style.display = "block";
+    document.getElementById("ai-category-text").textContent = sunwaiGetLang() === "hi" ? "फ़ोटो जाँची जा रही है…" : "Analyzing photo…";
+    document.getElementById("ai-confidence-pct").textContent = "";
+    listEl.innerHTML = `<div class="skeleton sk-line" style="height:12px; margin:6px 0;"></div><div class="skeleton sk-line w-80" style="height:12px; margin:6px 0;"></div><div class="skeleton sk-line" style="height:12px; width:55%; margin:6px 0;"></div>`;
+    if (noteEl) noteEl.textContent = sunwaiGetLang() === "hi" ? "फ़ोटो के आधार पर श्रेणी सुझाई जा रही है।" : "Checking the uploaded photo to suggest the best category.";
+  }
+  const result = await sunwaiClassifyAsync(combined, imgToSend);
+  if (seq !== triageReqSeq) return;
+  if (result.isCivicIssue !== false && result.category) {
+    document.getElementById("category-select").value = result.category;
+  }
   renderBreakdown(result);
   checkDuplicates();
 }
 
-const debouncedTriage = sunwaiDebounce(val => { if (val.length >= 4) runAiTriage(val); }, 320);
+const debouncedTriage = sunwaiDebounce(val => { if (val.length >= 4) runAiTriage(val, false); }, 320);
 
 function checkDuplicates() {
   const category = document.getElementById("category-select").value;
@@ -313,7 +475,10 @@ fileInput.addEventListener("change", async (e) => {
     statsEl.style.display = "block";
     statsEl.innerHTML = `<span class="webp-pill">${sunwaiEscapeHtml(sunwaiT("photo_ready"))}</span>`;
     lastFileName = file.name || "";
-    runAiTriage(document.getElementById("desc").value);
+    runAiTriage(document.getElementById("desc").value, true);
+    if (!wardLabelInput.dataset.userEdited && currentGeo.city) {
+      resolveIndiaLocation(currentLat, currentLng, { forceWardUpdate: false });
+    }
   } catch (err) { sunwaiToast(err.message, "error"); }
 });
 
@@ -688,41 +853,163 @@ document.getElementById("category-select").addEventListener("change", () => {
   if (lastBreakdown) renderBreakdown(lastBreakdown);
   checkDuplicates();
 });
-document.getElementById("ward-select").addEventListener("change", e => {
-  const w = sunwaiWardById(e.target.value);
-  currentLat = w.lat; currentLng = w.lng;
-  marker.setLatLng([w.lat, w.lng]); miniMap.panTo([w.lat, w.lng]);
-  document.getElementById("lat-lng").textContent = `${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
-  checkDuplicates();
+// Track when citizen manually types their exact ward (e.g., "Ward 74")
+const wardLabelInput = document.getElementById("ward-label-input");
+wardLabelInput.addEventListener("input", () => {
+  wardLabelInput.dataset.userEdited = wardLabelInput.value.trim() ? "1" : "";
 });
+
+// All-India Location Search (streets, localities, cities, 6-digit PIN codes)
+const geoSearchInput = document.getElementById("geo-search-input");
+const geoSearchResults = document.getElementById("geo-search-results");
+const doGeoSearch = sunwaiDebounce(async (q) => {
+  if (q.length < 3) { geoSearchResults.style.display = "none"; return; }
+  geoSearchResults.style.display = "block";
+  geoSearchResults.innerHTML = `<div class="geo-search-empty">${sunwaiEscapeHtml(sunwaiGetLang() === "hi" ? "खोज रहे हैं…" : "Searching India…")}</div>`;
+  try {
+    const res = await sunwaiFetch(`/api/geo/search?q=${encodeURIComponent(q)}`, {}, 8000);
+    const data = res.ok ? await res.json() : { results: [] };
+    const list = Array.isArray(data.results) ? data.results : [];
+    if (!list.length) {
+      geoSearchResults.innerHTML = `<div class="geo-search-empty">${sunwaiEscapeHtml(sunwaiGetLang() === "hi" ? "कोई स्थान नहीं मिला। नक्शे पर क्लिक करें या पिन खिसकाएँ।" : "No match found. Click on the map or drag the pin.")}</div>`;
+      return;
+    }
+    geoSearchResults.innerHTML = list.map((it, idx) => `
+      <button type="button" class="geo-search-item" role="option" data-idx="${idx}">
+        <strong>${sunwaiEscapeHtml(it.locality || it.city || it.displayName.split(",")[0])}</strong>
+        <span>${sunwaiEscapeHtml(it.displayName)}</span>
+      </button>
+    `).join("");
+    geoSearchResults.querySelectorAll(".geo-search-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const chosen = list[Number(btn.getAttribute("data-idx"))];
+        if (!chosen) return;
+        geoSearchInput.value = [chosen.locality, chosen.city, chosen.pincode].filter(Boolean).join(", ") || chosen.displayName.slice(0, 70);
+        geoSearchResults.style.display = "none";
+        marker.setLatLng([chosen.lat, chosen.lng]);
+        miniMap.setView([chosen.lat, chosen.lng], 15);
+        resolveIndiaLocation(chosen.lat, chosen.lng, { ...chosen, forceWardUpdate: false });
+        checkDuplicates();
+      });
+    });
+  } catch {
+    geoSearchResults.innerHTML = `<div class="geo-search-empty">Could not reach location search. Drag the marker manually.</div>`;
+  }
+}, 360);
+
+geoSearchInput.addEventListener("input", e => doGeoSearch(e.target.value.trim()));
+document.addEventListener("click", e => {
+  if (!e.target.closest(".geo-search-wrap")) geoSearchResults.style.display = "none";
+});
+
 document.getElementById("capture-location").addEventListener("click", () => {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(pos => {
-    currentLat = pos.coords.latitude; currentLng = pos.coords.longitude;
-    marker.setLatLng([currentLat, currentLng]); miniMap.panTo([currentLat, currentLng]);
-    updateLocationDisplay(); checkDuplicates();
-  }, () => sunwaiToast("Drag marker to adjust location.", "info"));
+    const { latitude, longitude } = pos.coords;
+    marker.setLatLng([latitude, longitude]);
+    miniMap.setView([latitude, longitude], 15);
+    resolveIndiaLocation(latitude, longitude, { forceWardUpdate: false });
+    checkDuplicates();
+  }, () => sunwaiToast("Search your area above or drag the marker.", "info"));
+});
+
+// Client-side Aadhaar Verhoeff checksum helper (matches server validation)
+const VERHOEFF_D = [
+  [0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],
+  [5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0],
+];
+const VERHOEFF_P = [
+  [0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],
+  [9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8],
+];
+function isValidAadhaarClient(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!/^[2-9][0-9]{11}$/.test(digits)) return false;
+  let c = 0;
+  for (let i = 0; i < digits.length; i++) {
+    c = VERHOEFF_D[c][VERHOEFF_P[i % 8][Number(digits[digits.length - 1 - i])]];
+  }
+  return c === 0;
+}
+const aadhaarInput = document.getElementById("reporter-aadhaar");
+const aadhaarHint = document.getElementById("aadhaar-check-hint");
+aadhaarInput.addEventListener("input", () => {
+  const digits = aadhaarInput.value.replace(/\D/g, "").slice(0, 12);
+  aadhaarInput.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  if (!digits.length) {
+    aadhaarHint.textContent = "";
+    aadhaarHint.style.color = "var(--slate-muted)";
+  } else if (digits.length < 12) {
+    aadhaarHint.textContent = `${digits.length}/12 digits`;
+    aadhaarHint.style.color = "var(--slate-muted)";
+  } else if (isValidAadhaarClient(digits)) {
+    aadhaarHint.textContent = sunwaiGetLang() === "hi" ? "मान्य आधार संख्या" : "Valid Aadhaar format";
+    aadhaarHint.style.color = "var(--teal)";
+  } else {
+    aadhaarHint.textContent = sunwaiGetLang() === "hi" ? "अमान्य आधार संख्या — कृपया पुनः जाँचें" : "Invalid Aadhaar number — please re-check";
+    aadhaarHint.style.color = "var(--danger)";
+  }
 });
 
 document.getElementById("report-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const reporterName = document.getElementById("reporter-name").value.trim();
+  const aadhaarDigits = document.getElementById("reporter-aadhaar").value.replace(/\D/g, "");
+  const reporterMobile = document.getElementById("reporter-mobile").value.replace(/\D/g, "");
+  if (reporterName.length < 2) {
+    sunwaiToast("Please enter your full name.", "error");
+    document.getElementById("reporter-name").focus();
+    return;
+  }
+  if (!isValidAadhaarClient(aadhaarDigits)) {
+    sunwaiToast("Please enter a valid 12-digit Aadhaar number.", "error");
+    aadhaarInput.focus();
+    return;
+  }
+  if (reporterMobile && !/^[6-9][0-9]{9}$/.test(reporterMobile)) {
+    sunwaiToast("Please enter a valid 10-digit mobile number.", "error");
+    document.getElementById("reporter-mobile").focus();
+    return;
+  }
   const btn = document.getElementById("submit-btn");
   btn.disabled = true; btn.textContent = sunwaiT("submitting");
   try {
     const desc = document.getElementById("desc").value.trim();
-    const ward = document.getElementById("ward-select").value;
+    const ward = document.getElementById("ward-select").value || sunwaiReverseGeocode(currentLat, currentLng).id;
+    const rawWardLabel = document.getElementById("ward-label-input").value.trim();
+    const wardLabel = rawWardLabel || [currentGeo.locality, currentGeo.city].filter(Boolean).join(", ") || sunwaiWardById(ward).name;
     const category = document.getElementById("category-select").value;
     const res = await sunwaiAddComplaintAsync({
-      title: desc.slice(0, 60) || `${sunwaiCategoryById(category).label_en} near ${sunwaiWardById(ward).name}`,
-      description: desc, ward, category, lat: currentLat, lng: currentLng, photoDataUrl: compressedPhotoDataUrl,
+      title: desc.slice(0, 60) || `${sunwaiCategoryById(category).label_en} near ${wardLabel}`,
+      description: desc,
+      ward,
+      wardLabel,
+      locality: currentGeo.locality,
+      city: currentGeo.city,
+      state: currentGeo.state,
+      pincode: currentGeo.pincode,
+      address: currentGeo.address,
+      geoSource: rawWardLabel && wardLabelInput.dataset.userEdited ? "manual" : currentGeo.geoSource,
+      category,
+      lat: Number(currentLat.toFixed(6)),
+      lng: Number(currentLng.toFixed(6)),
+      photoDataUrl: compressedPhotoDataUrl,
+      reporterName,
+      reporterMobile,
+      aadhaar: aadhaarDigits,
+      requireVerification: true,
     }, idempotencyKey);
     document.getElementById("form-fields").style.display = "none";
     document.getElementById("success-panel").style.display = "block";
     document.getElementById("new-id").textContent = res.complaint.id;
     document.getElementById("track-link").href = `track.html?search=${encodeURIComponent(res.complaint.id)}`;
+    const safeMapUrl = sunwaiSafeUrl(res.complaint.mapUrl);
     document.getElementById("success-details").innerHTML = `
-      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_ward"))}:</strong> ${sunwaiEscapeHtml(res.complaint.wardName)}</div>
+      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_ward_any"))}:</strong> ${sunwaiEscapeHtml(res.complaint.wardName)}</div>
+      ${res.complaint.city || res.complaint.state ? `<div><strong>${sunwaiEscapeHtml(sunwaiGetLang() === "hi" ? "शहर / राज्य:" : "City / State:")}</strong> ${sunwaiEscapeHtml([res.complaint.city, res.complaint.state, res.complaint.pincode].filter(Boolean).join(", "))}</div>` : ""}
+      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_pin"))}</strong> ${sunwaiEscapeHtml(`${Number(res.complaint.lat).toFixed(6)}, ${Number(res.complaint.lng).toFixed(6)}`)} ${safeMapUrl ? `· <a href="${sunwaiEscapeHtml(safeMapUrl)}" target="_blank" rel="noopener noreferrer">${sunwaiEscapeHtml(sunwaiT("open_in_maps"))}</a>` : ""}</div>
       <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_category"))}:</strong> ${sunwaiEscapeHtml(sunwaiCategoryLabel(res.complaint.category))}</div>
+      <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_verify_status"))}:</strong> <span style="color:var(--teal); font-weight:700;">${sunwaiEscapeHtml(sunwaiT("verified_reporter"))}</span></div>
       <div><strong>${sunwaiEscapeHtml(sunwaiT("lbl_target"))}</strong> ${sunwaiEscapeHtml(sunwaiFormatDate(res.complaint.slaDeadline))}</div>
     `;
   } catch (err) {
@@ -732,12 +1019,13 @@ document.getElementById("report-form").addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
-  populateDropdowns(); initMap(); loadOcrStatus();
+  populateDropdowns(); initMap(); loadOcrStatus(); renderResolvedGeoBar();
   try { openCache = (await sunwaiFetchComplaintsPage({ page: 1, limit: 50 })).data.complaints || []; } catch {}
 });
 document.addEventListener("sunwai:langchange", () => {
   populateDropdowns();
   loadOcrStatus();
+  renderResolvedGeoBar();
   if (lastBreakdown) renderBreakdown(lastBreakdown);
 });
 </script>

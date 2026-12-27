@@ -17,6 +17,7 @@ uploads/*
 explainer-video/output/*.mp4
 explainer-video/assets/characters/cutouts/
 *.mp4
+!assets/video/sunwai_story.mp4
 *.mov
 *.zip
 *.rar
