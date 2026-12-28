@@ -744,14 +744,8 @@ async function handleApi(req, res, parsedUrl, span) {
     span.setAttribute('user.role', user.role);
   }
 
-  // Global API rate limit
-  const globalRl = await security.checkRateLimit(req, 'api', config.rateLimitMax, 60);
-  applyRateHeaders(res, globalRl);
-  if (!globalRl.allowed) {
-    return sendJson(req, res, 429, { success: false, error: 'Too many requests. Please slow down.' });
-  }
-
-  // Health & Readiness Probe (for Load Balancers / Kubernetes / Nginx)
+  // Health & Readiness Probe (for Load Balancers / Render / Kubernetes / Nginx)
+  // Always exempt from global rate limiting so platform health checks never trigger 429 restarts.
   if (pathname === '/api/health' && method === 'GET') {
     const database = db.getDb();
     database.prepare('SELECT 1').get();
@@ -765,6 +759,13 @@ async function handleApi(req, res, parsedUrl, span) {
       breakers: getAllBreakerStatuses(),
       queue: queue.getQueueStats(),
     });
+  }
+
+  // Global API rate limit
+  const globalRl = await security.checkRateLimit(req, 'api', config.rateLimitMax, 60);
+  applyRateHeaders(res, globalRl);
+  if (!globalRl.allowed) {
+    return sendJson(req, res, 429, { success: false, error: 'Too many requests. Please slow down.' });
   }
 
   // Public metadata (wards + categories) — cached
