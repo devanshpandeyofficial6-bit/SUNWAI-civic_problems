@@ -278,7 +278,7 @@ const MIME_TYPES = {
 const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg']);
 const PUBLIC_HTML_ALLOWLIST = new Set([
   'index.html', 'report.html', 'track.html', 'news.html', 'admin-dashboard.html',
-  'dispatch.html', 'fieldworker.html', 'login.html',
+  'ward-dashboard.html', 'dispatch.html', 'fieldworker.html', 'login.html',
 ]);
 const PUBLIC_DIR_PREFIXES = ['css/', 'js/', 'assets/'];
 const SAFE_UPLOAD_NAME = /^[a-zA-Z0-9_-]+\.(webp|png|jpg)$/;
@@ -774,7 +774,7 @@ async function handleApi(req, res, parsedUrl, span) {
     if (hit) {
       return sendJson(req, res, 200, hit, { 'X-Cache': 'HIT', 'X-Cache-Backend': cache.stats().backend });
     }
-    const payload = { success: true, wards: db.SUNWAI_WARDS, categories: db.SUNWAI_CATEGORIES };
+    const payload = { success: true, wards: db.listWards(), categories: db.SUNWAI_CATEGORIES };
     await cache.set(cacheKey, payload, 300);
     return sendJson(req, res, 200, payload, { 'X-Cache': 'MISS', 'X-Cache-Backend': cache.stats().backend });
   }
@@ -817,6 +817,7 @@ async function handleApi(req, res, parsedUrl, span) {
           displayName: account.display_name,
           role: account.role,
           wardId: account.ward_id,
+          wardName: account.ward_name || null,
           csrfToken: session.csrfToken,
         },
       },
@@ -833,6 +834,7 @@ async function handleApi(req, res, parsedUrl, span) {
         displayName: user.displayName,
         role: user.role,
         wardId: user.wardId,
+        wardName: user.wardName || null,
         csrfToken: user.csrfToken,
       },
     });
@@ -1501,6 +1503,149 @@ async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
       snapshot.recentSpans = tracing.getRecentSpans(20);
     }
     return sendJson(req, res, 200, { success: true, metrics: snapshot });
+  }
+
+  // Commissioner-only Staff Credentials & Ward Management endpoints
+  async function geocodeWardCoords(wardInput = {}) {
+    const latNum = Number(wardInput.lat);
+    const lngNum = Number(wardInput.lng);
+    if (Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum >= 5 && latNum <= 38.5 && lngNum >= 67 && lngNum <= 98.5) {
+      return { lat: latNum, lng: lngNum };
+    }
+    const qParts = [wardInput.name, wardInput.city, wardInput.state, 'India']
+      .map(s => security.cleanText(String(s || ''), 60))
+      .filter(Boolean);
+    if (qParts.length < 2) return null;
+    const queries = [qParts.join(', ')];
+    if (wardInput.city) {
+      queries.push([wardInput.city, wardInput.state, 'India'].filter(Boolean).join(', '));
+    }
+    for (const q of queries) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3200);
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=1&q=${encodeURIComponent(q)}`;
+        const r = await fetch(url, {
+          headers: { 'User-Agent': 'SunwaiCivicPortal/2.0 (india-civic-reporting)', 'Accept-Language': 'en' },
+          signal: controller.signal,
+        });
+        if (!r.ok) continue;
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows[0]) {
+          const la = Number(rows[0].lat);
+          const ln = Number(rows[0].lon);
+          if (Number.isFinite(la) && Number.isFinite(ln) && la >= 5 && la <= 38.5 && ln >= 67 && ln <= 98.5) {
+            return { lat: la, lng: ln };
+          }
+        }
+      } catch {} finally {
+        clearTimeout(timer);
+      }
+    }
+    return null;
+  }
+
+  if (pathname === '/api/admin/wards' && method === 'GET') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['ward_admin'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden.' });
+    }
+    return sendJson(req, res, 200, { success: true, wards: db.listWards() });
+  }
+
+  if (pathname === '/api/admin/wards' && method === 'POST') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    const body = await parseBody(req);
+    try {
+      const coords = await geocodeWardCoords(body);
+      const ward = db.createWard({ ...body, ...(coords || {}) });
+      await cache.delPrefix('meta:');
+      await cache.delPrefix('stats:');
+      await cache.delPrefix('hotspots:');
+      logger.info('Ward created by commissioner', { actor: user.username, wardId: ward.id, wardName: ward.name, city: ward.city });
+      return sendJson(req, res, 201, { success: true, ward });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
+  }
+
+  if (pathname === '/api/admin/users' && method === 'GET') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    return sendJson(req, res, 200, { success: true, users: db.listUsers() });
+  }
+
+  if (pathname === '/api/admin/users' && method === 'POST') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    const body = await parseBody(req);
+    try {
+      let enrichedBody = body;
+      if (body && body.customWard && typeof body.customWard === 'object' && body.customWard.name) {
+        const coords = await geocodeWardCoords(body.customWard);
+        enrichedBody = {
+          ...body,
+          customWard: { ...body.customWard, ...(coords || {}) },
+        };
+      }
+      const created = db.createUser(enrichedBody);
+      if (enrichedBody !== body) {
+        await cache.delPrefix('meta:');
+        await cache.delPrefix('stats:');
+        await cache.delPrefix('hotspots:');
+      }
+      logger.info('Staff account created by commissioner', {
+        actor: user.username,
+        newUsername: created.username,
+        role: created.role,
+        wardId: created.wardId,
+      });
+      return sendJson(req, res, 201, { success: true, user: created });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
+  }
+
+  const resetPwMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/reset-password$/);
+  if (resetPwMatch && method === 'POST') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    const body = await parseBody(req);
+    try {
+      const updated = db.resetUserPassword(resetPwMatch[1], body.password);
+      logger.info('Staff password reset by commissioner', { actor: user.username, targetUsername: updated.username });
+      return sendJson(req, res, 200, { success: true, user: updated });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
+  }
+
+  const delUserMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (delUserMatch && method === 'DELETE') {
+    if (!user) return sendJson(req, res, 401, { success: false, error: 'Authentication required.' });
+    if (!security.hasRole(user, ['commissioner'])) {
+      return sendJson(req, res, 403, { success: false, error: 'Forbidden: commissioner role required.' });
+    }
+    if (!security.verifyCsrf(req)) return sendJson(req, res, 403, { success: false, error: 'Invalid CSRF token.' });
+    try {
+      const removed = db.deleteUser(delUserMatch[1], user.id);
+      logger.info('Staff account removed by commissioner', { actor: user.username, removedUsername: removed.username });
+      return sendJson(req, res, 200, { success: true, removed });
+    } catch (err) {
+      return sendJson(req, res, err.statusCode || 400, { success: false, error: err.message });
+    }
   }
 
   // Commissioner-only Backup & Rollback endpoints

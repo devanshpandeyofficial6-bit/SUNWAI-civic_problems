@@ -186,3 +186,21 @@ function sunwaiFindLocalDuplicates(list, lat, lng, categoryId) {
     return sunwaiDistanceMeters(lat, lng, c.lat, c.lng) <= 65;
   });
 }
+
+let _sunwaiWardsSyncPromise = null;
+async function sunwaiSyncLiveWards() {
+  if (!isApiAvailable) return SUNWAI_WARDS;
+  if (_sunwaiWardsSyncPromise) return _sunwaiWardsSyncPromise;
+  _sunwaiWardsSyncPromise = (async () => {
+    try {
+      const res = await sunwaiFetch("/api/meta");
+      if (!res.ok) return SUNWAI_WARDS;
+      const data = await res.json();
+      if (Array.isArray(data.wards) && data.wards.length) {
+        SUNWAI_WARDS.splice(0, SUNWAI_WARDS.length, ...data.wards);
+      }
+    } catch {}
+    return SUNWAI_WARDS;
+  })();
+  return _sunwaiWardsSyncPromise;
+}

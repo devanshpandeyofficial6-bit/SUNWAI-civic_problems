@@ -1,0 +1,41 @@
+name: Keep Render Warm (12 PM – 7 PM IST)
+
+on:
+  schedule:
+    # 12:00 PM – 6:50 PM IST (UTC+5:30) = 06:30 – 13:20 UTC
+    # ~7 hrs/day keeps Render free web services warm without hitting the 750 hr/month cap
+    - cron: '30-59/10 6 * * *'
+    - cron: '*/10 7-12 * * *'
+    - cron: '0-29/10 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check IST window and ping Render services
+        shell: bash
+        env:
+          # Add your other Render URLs below (one per line)
+          RENDER_URLS: |
+            https://sunwai-civic-portal.onrender.com/api/health
+        run: |
+          IST_HOUR="$(TZ=Asia/Kolkata date +%-H)"
+          IST_NOW="$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S IST')"
+          echo "Run time: $IST_NOW (hour=$IST_HOUR)"
+
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$IST_HOUR" -lt 12 ] || [ "$IST_HOUR" -gt 18 ]; }; then
+            echo "Outside 12:00–18:59 IST window; skipping ping."
+            exit 0
+          fi
+
+          while IFS= read -r url; do
+            url="$(echo "$url" | xargs)"
+            [ -z "$url" ] && continue
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 "$url" || echo "000")"
+            echo "Pinged $url -> HTTP $code"
+          done <<< "$RENDER_URLS"

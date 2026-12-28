@@ -222,8 +222,8 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="js/data.js?v=9.8"></script>
-<script src="js/i18n.js?v=9.6"></script>
+<script src="js/data.js?v=9.9"></script>
+<script src="js/i18n.js?v=9.9"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=7.7"></script>
 <script>
@@ -1019,6 +1019,7 @@ document.getElementById("report-form").addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
+  await sunwaiSyncLiveWards();
   populateDropdowns(); initMap(); loadOcrStatus(); renderResolvedGeoBar();
   try { openCache = (await sunwaiFetchComplaintsPage({ page: 1, limit: 50 })).data.complaints || []; } catch {}
 });

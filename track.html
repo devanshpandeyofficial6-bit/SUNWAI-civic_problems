@@ -134,8 +134,8 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="js/data.js"></script>
-<script src="js/i18n.js?v=9.5"></script>
+<script src="js/data.js?v=2.0"></script>
+<script src="js/i18n.js?v=9.9"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js?v=4.7"></script>
 <script>
@@ -307,10 +307,14 @@ document.getElementById("next-page-btn").addEventListener("click", () => { if (p
 document.getElementById("view-list-btn").addEventListener("click", () => { document.getElementById("list-view").style.display = "block"; document.getElementById("map-view").style.display = "none"; document.getElementById("view-list-btn").classList.add("active"); document.getElementById("view-map-btn").classList.remove("active"); });
 document.getElementById("view-map-btn").addEventListener("click", () => { document.getElementById("list-view").style.display = "none"; document.getElementById("map-view").style.display = "block"; document.getElementById("view-map-btn").classList.add("active"); document.getElementById("view-list-btn").classList.remove("active"); setTimeout(() => { renderMap(); if (leafletMap) leafletMap.invalidateSize(); }, 180); });
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  await sunwaiSyncLiveWards();
   populateFilterOptions();
-  const s = new URLSearchParams(window.location.search).get("search");
+  const qp = new URLSearchParams(window.location.search);
+  const s = qp.get("search");
+  const w = qp.get("ward");
   if (s) document.getElementById("filter-search").value = s;
+  if (w) document.getElementById("filter-ward").value = w;
   loadPage().then(() => { if (s && /^SNW-/i.test(s)) openTicketModal(s.toUpperCase()); });
 });
 document.addEventListener("sunwai:langchange", () => { populateFilterOptions(); renderList(); });
