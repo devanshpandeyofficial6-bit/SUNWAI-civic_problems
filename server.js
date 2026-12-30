@@ -81,8 +81,9 @@ function runLocalEasyOcr(dataUrl, langMode = 'auto') {
   });
 }
 
-const aiBreaker = new CircuitBreaker('ai-vision-api', { failureThreshold: 3, resetTimeoutMs: 30000, timeoutMs: 3000 });
-const translateBreaker = new CircuitBreaker('translate-api', { failureThreshold: 3, resetTimeoutMs: 30000, timeoutMs: 5000 });
+const aiBreaker = new CircuitBreaker('ai-vision-api', { failureThreshold: 3, resetTimeoutMs: 30000, timeoutMs: 8500 });
+const ocrBreaker = new CircuitBreaker('gemini-ocr-api', { failureThreshold: 3, resetTimeoutMs: 30000, timeoutMs: 22000 });
+const translateBreaker = new CircuitBreaker('translate-api', { failureThreshold: 3, resetTimeoutMs: 30000, timeoutMs: 6500 });
 
 // Lightweight civic Hindi -> English helper dictionary (used only if external translator is offline)
 function translateHindiFallback(text) {
@@ -219,45 +220,62 @@ async function readHandwrittenLetterWithGemini(dataUrl) {
   const mimeType = m[1] === 'image/jpg' ? 'image/jpeg' : m[1];
   const base64Data = m[2];
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent?key=${encodeURIComponent(config.geminiApiKey)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8500);
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            {
-              text: [
-                'Read this photo of a handwritten or printed civic complaint letter (likely in Hindi, English, or Hinglish).',
-                'Return STRICT JSON ONLY with keys:',
-                '{"detectedLang":"hi"|"en"|"mixed","originalText":"exact transcription","englishText":"clear concise English translation suitable for a municipal complaint description (max 900 chars)"}',
-                'Do not include markdown fences or extra commentary.',
-              ].join('\n'),
-            },
-            { inlineData: { mimeType, data: base64Data } },
-          ],
-        }],
-        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(`Gemini OCR returned ${res.status}`);
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const jsonMatch = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim().match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('Gemini OCR returned non-JSON');
-    const parsed = JSON.parse(jsonMatch[0]);
-    return {
-      mode: 'gemini_vision',
-      detectedLang: ['hi', 'en', 'mixed'].includes(parsed.detectedLang) ? parsed.detectedLang : (/[\u0900-\u097F]/.test(parsed.originalText || '') ? 'hi' : 'en'),
-      originalText: security.cleanText(parsed.originalText || '', 1500),
-      englishText: security.cleanText(parsed.englishText || parsed.originalText || '', 1000),
-    };
-  } finally {
-    clearTimeout(timer);
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14500);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              {
+                text: [
+                  'Read this photo of a handwritten or printed civic complaint letter (likely in Hindi, English, or Hinglish).',
+                  'Return STRICT JSON ONLY with keys:',
+                  '{"detectedLang":"hi"|"en"|"mixed","originalText":"exact transcription","englishText":"clear concise English translation suitable for a municipal complaint description (max 900 chars)"}',
+                  'Do not include markdown fences or extra commentary.',
+                ].join('\n'),
+              },
+              { inlineData: { mimeType, data: base64Data } },
+            ],
+          }],
+          generationConfig: { temperature: 0.1, responseMimeType: 'application/json' },
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        lastErr = new Error(`Gemini OCR returned ${res.status}`);
+        if ((res.status === 503 || res.status === 429) && attempt === 1) {
+          await new Promise(r => setTimeout(r, 900));
+          continue;
+        }
+        throw lastErr;
+      }
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim().match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Gemini OCR returned non-JSON');
+      const parsed = JSON.parse(jsonMatch[0]);
+      return {
+        mode: 'gemini_vision',
+        detectedLang: ['hi', 'en', 'mixed'].includes(parsed.detectedLang) ? parsed.detectedLang : (/[\u0900-\u097F]/.test(parsed.originalText || '') ? 'hi' : 'en'),
+        originalText: security.cleanText(parsed.originalText || '', 1500),
+        englishText: security.cleanText(parsed.englishText || parsed.originalText || '', 1000),
+      };
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 1 && !controller.signal.aborted) {
+        await new Promise(r => setTimeout(r, 700));
+        continue;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastErr || new Error('Gemini OCR failed');
 }
 
 const MIME_TYPES = {
@@ -516,7 +534,7 @@ async function classifyImageWithGemini(imageDataUrl, description = '') {
   ].filter(Boolean).join('\n');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
+  const timer = setTimeout(() => controller.abort(), 7000);
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -1372,7 +1390,7 @@ async function resolveGeoReverse({ lat, lng, imageDataUrl = '' }) {
     // 1. Best option: Gemini Vision multimodal AI if GEMINI_API_KEY is configured in .env
     if (config.geminiApiKey) {
       try {
-        const result = await aiBreaker.execute(() => readHandwrittenLetterWithGemini(dataUrl));
+        const result = await ocrBreaker.execute(() => readHandwrittenLetterWithGemini(dataUrl));
         return sendJson(req, res, 200, { success: true, ...result });
       } catch (err) {
         logger.warn('Gemini OCR failed or timed out, falling back to local OCR', { error: err.message });
